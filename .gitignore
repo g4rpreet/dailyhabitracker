@@ -12,6 +12,7 @@ venv/
 .env.*.local
 *.db
 *.sqlite3
+.neon
 .neon/
 
 # Node
