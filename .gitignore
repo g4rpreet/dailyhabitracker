@@ -8,8 +8,11 @@ venv/
 
 # Secrets and local data (NEVER commit these)
 .env
+.env.local
+.env.*.local
 *.db
 *.sqlite3
+.neon/
 
 # Node
 node_modules/
@@ -22,3 +25,5 @@ frontend/.vite/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+.neon
+.env.local
