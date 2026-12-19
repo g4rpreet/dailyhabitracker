@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 venv/
 .venv/
+.venv-1/
 .pytest_cache/
 
 # Secrets and local data (NEVER commit these)
