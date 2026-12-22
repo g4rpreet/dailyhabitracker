@@ -1,13 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
   Activity, BarChart3, Bell, CalendarDays, Camera, Check, ChevronDown, Clock3,
-  Dumbbell, Eye, EyeOff, Flame, LayoutDashboard, LogOut, Plus, Search, Settings,
+  Dumbbell, Eye, EyeOff, Flame, LayoutDashboard, LogOut, Plus, Search, Settings, ChevronLeft, ChevronRight,
   Sparkles, Target, Trophy, Utensils, X,
 } from "lucide-react";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const now = new Date();
-const todayKey = now.toISOString().slice(0, 10);
+const toDateKey = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const todayKey = toDateKey(now);
 const monthName = now.toLocaleString("en-US", { month: "long" });
 const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
 const monthDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
@@ -197,7 +210,7 @@ function Topbar({ active, setActive, search, setSearch, user, onEditProfile }) {
       <button className="mobile-brand" onClick={() => setActive("dashboard")}><span className="brand-mark"><Check size={15} /></span></button>
       <div className="search-box"><Search size={16} /><input id="habit-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search habits..." /><kbd>⌘ K</kbd></div>
       <div className="top-actions">
-        {["dashboard", "calendar", "analytics"].map((id) => (
+        {["dashboard", "calendar", "analytics", "achievements"].map((id) => (
           <button key={id} className={`top-link ${active === id ? "active" : ""}`} onClick={() => setActive(id)}>{id[0].toUpperCase() + id.slice(1)}</button>
         ))}
         <button className="icon-button" aria-label="Open reminder settings" onClick={() => setActive("settings")}><Bell size={18} /><i /></button>
@@ -255,7 +268,7 @@ function Dashboard({ habits, logs, setLogs, openAddHabit, openSettings, search, 
   const weeklyCompletion = [6, 5, 4, 3, 2, 1, 0].map((daysAgo) => {
     const cursor = new Date(now);
     cursor.setDate(cursor.getDate() - daysAgo);
-    const key = cursor.toISOString().slice(0, 10);
+    const key = toDateKey(cursor);
     if (!visibleHabits.length) return 0;
     const completed = visibleHabits.filter((habit) => logs[`${habit.id}-${key}`]?.completed).length;
     return Math.round((completed / visibleHabits.length) * 100);
@@ -264,7 +277,7 @@ function Dashboard({ habits, logs, setLogs, openAddHabit, openSettings, search, 
   if (visibleHabits.length) {
     const cursor = new Date(now);
     while (streak < 365) {
-      const key = cursor.toISOString().slice(0, 10);
+      const key = toDateKey(cursor);
       const completedCount = visibleHabits.filter((habit) => logs[`${habit.id}-${key}`]?.completed).length;
       if (completedCount < visibleHabits.length) break;
       streak += 1;
@@ -430,13 +443,113 @@ function SettingsView({ habits, onUpdate }) {
   );
 }
 
-function CalendarView({ habits, logs }) {
-  const firstWeekday = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
-  const cells = Array.from({ length: 42 }, (_, i) => {
-    const day = i - firstWeekday + 1;
-    return day > 0 && day <= daysInMonth ? day : null;
+function CalendarView({ habits, logs, setLogs }) {
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [selectedKey, setSelectedKey] = useState(todayKey);
+
+  const cursor = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+  const monthTitle = cursor.toLocaleString("en-US", { month: "long", year: "numeric" });
+  const monthLength = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+  const firstWeekday = cursor.getDay();
+  const cells = Array.from({ length: 42 }, (_, index) => {
+    const day = index - firstWeekday + 1;
+    return day > 0 && day <= monthLength ? day : null;
   });
-  return <section><div className="page-heading"><div><p className="eyebrow">{monthName.toUpperCase()} {now.getFullYear()}</p><h1>Calendar</h1></div></div><article className="panel calendar-panel"><div className="calendar-head">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><span key={d}>{d}</span>)}</div><div className="calendar-grid">{cells.map((day,i)=><div key={i} className={`calendar-cell ${day===now.getDate()?"selected":""}`}>{day&&<><span>{day}</span>{habits.some(h=>logs[`${h.id}-${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`]?.completed)&&<i className="event-dot purple" />}</>}</div>)}</div></article></section>;
+
+  const toggleLog = async (habit, dateKey) => {
+    const previous = logs[`${habit.id}-${dateKey}`] || { completed: false, progress: 0 };
+    const completed = !previous.completed;
+    const nextLog = { completed, progress: completed ? habit.target || 1 : 0 };
+    setLogs((items) => ({ ...items, [`${habit.id}-${dateKey}`]: nextLog }));
+    try {
+      await api(`/api/habits/${habit.id}/log`, {
+        method: "PUT",
+        body: JSON.stringify({ date: dateKey, completed, progress: nextLog.progress }),
+      });
+    } catch {
+      setLogs((items) => ({ ...items, [`${habit.id}-${dateKey}`]: previous }));
+    }
+  };
+
+  const selectedDate = selectedKey ? new Date(`${selectedKey}T12:00:00`) : null;
+  const selectedCompleted = habits.filter((habit) => logs[`${habit.id}-${selectedKey}`]?.completed).length;
+
+  const changeMonth = (change) => {
+    const nextMonth = new Date(cursor.getFullYear(), cursor.getMonth() + change, 1);
+    setMonthOffset(monthOffset + change);
+    setSelectedKey(toDateKey(nextMonth));
+  };
+
+  return (
+    <section>
+      <div className="page-heading">
+        <div><p className="eyebrow">YOUR CONSISTENCY</p><h1>Calendar</h1><p>Review progress and update habits for any day.</p></div>
+      </div>
+      <div className="calendar-layout">
+        <article className="panel calendar-panel">
+          <div className="calendar-toolbar">
+            <button type="button" className="icon-button" aria-label="Previous month" onClick={() => changeMonth(-1)}><ChevronLeft size={18} /></button>
+            <h2>{monthTitle}</h2>
+            <button type="button" className="icon-button" aria-label="Next month" onClick={() => changeMonth(1)}><ChevronRight size={18} /></button>
+          </div>
+          <div className="calendar-head">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((day) => <span key={day}>{day}</span>)}</div>
+          <div className="calendar-grid">
+            {cells.map((day, index) => {
+              if (!day) return <div className="calendar-cell outside" key={`blank-${index}`} />;
+              const dateKey = toDateKey(new Date(cursor.getFullYear(), cursor.getMonth(), day));
+              const completed = habits.filter((habit) => logs[`${habit.id}-${dateKey}`]?.completed).length;
+              const percentage = habits.length ? Math.round((completed / habits.length) * 100) : 0;
+              const isToday = dateKey === todayKey;
+              return (
+                <button
+                  type="button"
+                  key={dateKey}
+                  className={`calendar-cell ${selectedKey === dateKey ? "selected" : ""} ${percentage === 100 && habits.length ? "complete" : ""}`}
+                  onClick={() => setSelectedKey(dateKey)}
+                  aria-label={`${dateKey}, ${completed} of ${habits.length} habits complete`}
+                >
+                  <span className="calendar-day-number">{day}</span>
+                  {isToday && <small className="today-label">Today</small>}
+                  {habits.length > 0 && (
+                    <div className="calendar-day-progress">
+                      <div style={{ height: `${percentage}%` }} />
+                    </div>
+                  )}
+                  {habits.length > 0 && <small className="calendar-day-count">{completed}/{habits.length}</small>}
+                </button>
+              );
+            })}
+          </div>
+        </article>
+        <aside className="panel calendar-details">
+          <div className="calendar-details-heading">
+            <span className="panel-kicker">SELECTED DAY</span>
+            <h2>{selectedDate?.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</h2>
+            <strong>{selectedCompleted}/{habits.length} habits complete</strong>
+          </div>
+          <div className="calendar-habit-list">
+            {habits.length === 0 ? (
+              <div className="calendar-empty"><Target size={24} /><span>Add a habit to use the calendar.</span></div>
+            ) : habits.map((habit) => {
+              const complete = logs[`${habit.id}-${selectedKey}`]?.completed;
+              return (
+                <button
+                  type="button"
+                  key={habit.id}
+                  className={`calendar-habit-row ${complete ? "complete" : ""}`}
+                  onClick={() => toggleLog(habit, selectedKey)}
+                >
+                  <i style={{ background: habit.color }} />
+                  <span><strong>{habit.name}</strong><small>{habit.category} · {habit.target} {habit.unit}</small></span>
+                  <b><Check size={14} /></b>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
 }
 
 function HabitsView({ habits, logs, openAddHabit, onEdit, onDelete }) {
@@ -469,18 +582,154 @@ function HabitsView({ habits, logs, openAddHabit, onEdit, onDelete }) {
 }
 
 function AnalyticsView({ habits, logs }) {
-  const completed = Object.values(logs).filter((log)=>log.completed).length;
-  return <section><div className="page-heading"><div><p className="eyebrow">INSIGHTS</p><h1>Productivity analytics</h1></div></div><article className="panel chart-panel"><div className="panel-heading"><div><span className="panel-kicker">MONTHLY COMPLETION</span><h2>{completed} check-ins</h2></div></div><div className="line-chart"><svg viewBox="0 0 800 220" preserveAspectRatio="none"><defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7c3aed" stopOpacity=".28"/><stop offset="100%" stopColor="#7c3aed" stopOpacity="0"/></linearGradient></defs><path d="M0 170 C70 155 120 155 180 105 C245 50 315 70 380 95 C440 120 500 150 560 125 C620 95 680 55 800 30 L800 220 L0 220 Z" fill="url(#chartFill)" /><path d="M0 170 C70 155 120 155 180 105 C245 50 315 70 380 95 C440 120 500 150 560 125 C620 95 680 55 800 30" fill="none" stroke="#7c3aed" strokeWidth="5" strokeLinecap="round" /></svg></div></article></section>;
+  const completedCheckIns = Object.values(logs).filter((log) => log.completed).length;
+
+  const trendData = Array.from({ length: 30 }, (_, index) => {
+    const date = new Date(now);
+    date.setDate(now.getDate() - (29 - index));
+    const dateKey = toDateKey(date);
+    const completed = habits.filter((habit) => logs[`${habit.id}-${dateKey}`]?.completed).length;
+    const percentage = habits.length ? Math.round((completed / habits.length) * 100) : 0;
+    return {
+      label: date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      completed,
+      percentage,
+    };
+  });
+
+  const categoryData = [...new Set(habits.map((habit) => habit.category))].map((category) => {
+    const categoryHabits = habits.filter((habit) => habit.category === category);
+    const completed = categoryHabits.reduce(
+      (total, habit) => total + Object.entries(logs).filter(([key, log]) =>
+        log.completed && key.startsWith(`${habit.id}-`)
+      ).length,
+      0,
+    );
+    return { category, completed };
+  }).sort((a, b) => b.completed - a.completed);
+
+  const activeDays = trendData.filter((day) => day.completed > 0).length;
+  const monthlyRate = trendData.length
+    ? Math.round(trendData.reduce((total, day) => total + day.percentage, 0) / trendData.length)
+    : 0;
+
+  let streak = 0;
+  if (habits.length) {
+    const cursor = new Date(now);
+    while (streak < 365) {
+      const dateKey = toDateKey(cursor);
+      const completed = habits.filter((habit) => logs[`${habit.id}-${dateKey}`]?.completed).length;
+      if (completed < habits.length) break;
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+  }
+
+  return (
+    <section>
+      <div className="page-heading">
+        <div><p className="eyebrow">INSIGHTS</p><h1>Productivity analytics</h1><p>A clear view of your consistency over the last 30 days.</p></div>
+      </div>
+      <section className="analytics-stats">
+        <article className="panel analytics-stat"><span>Total check-ins</span><strong>{completedCheckIns}</strong><small>All recorded completions</small></article>
+        <article className="panel analytics-stat"><span>Average completion</span><strong>{monthlyRate}%</strong><small>Across the last 30 days</small></article>
+        <article className="panel analytics-stat"><span>Active days</span><strong>{activeDays}</strong><small>Days with at least one check-in</small></article>
+        <article className="panel analytics-stat"><span>Current streak</span><strong>{streak} days</strong><small>Complete every habit each day</small></article>
+      </section>
+      <div className="analytics-grid">
+        <article className="panel analytics-chart trend-chart">
+          <div className="panel-heading"><div><span className="panel-kicker">30-DAY TREND</span><h2>Daily completion</h2></div><strong className="trend">{monthlyRate}% average</strong></div>
+          <div className="recharts-wrap">
+            {habits.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={trendData} margin={{ top: 12, right: 12, bottom: 0, left: -18 }}>
+                  <CartesianGrid stroke="#263247" strokeDasharray="4 4" vertical={false} />
+                  <XAxis dataKey="label" stroke="#718096" tick={{ fill: "#718096", fontSize: 10 }} interval={4} />
+                  <YAxis stroke="#718096" tick={{ fill: "#718096", fontSize: 10 }} domain={[0, 100]} unit="%" />
+                  <Tooltip
+                    cursor={{ stroke: "#8b5cf6", strokeDasharray: "4 4" }}
+                    contentStyle={{ background: "#111827", border: "1px solid #303c52", borderRadius: 8 }}
+                    formatter={(value) => [`${value}%`, "Completion"]}
+                  />
+                  <Line type="monotone" dataKey="percentage" stroke="#a78bfa" strokeWidth={3} dot={{ r: 2, fill: "#a78bfa" }} activeDot={{ r: 5 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="analytics-empty"><Target size={28} /><strong>No analytics yet</strong><span>Create a habit to start tracking progress.</span></div>
+            )}
+          </div>
+        </article>
+        <article className="panel analytics-chart category-chart">
+          <div className="panel-heading"><div><span className="panel-kicker">BY CATEGORY</span><h2>Check-ins</h2></div></div>
+          <div className="recharts-wrap">
+            {categoryData.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={categoryData} layout="vertical" margin={{ top: 8, right: 18, bottom: 8, left: 8 }}>
+                  <CartesianGrid stroke="#263247" strokeDasharray="4 4" horizontal={false} />
+                  <XAxis type="number" stroke="#718096" tick={{ fill: "#718096", fontSize: 10 }} allowDecimals={false} />
+                  <YAxis type="category" dataKey="category" width={82} stroke="#718096" tick={{ fill: "#a9b3c2", fontSize: 10 }} />
+                  <Tooltip contentStyle={{ background: "#111827", border: "1px solid #303c52", borderRadius: 8 }} />
+                  <Bar dataKey="completed" fill="#7c3aed" radius={[0, 6, 6, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="analytics-empty"><BarChart3 size={28} /><strong>No category data</strong><span>Your habit categories will appear here.</span></div>
+            )}
+          </div>
+        </article>
+      </div>
+    </section>
+  );
 }
 
-function AchievementsView() {
+function AchievementView({ habits, logs }) {
+  const completedCheckIns = Object.values(logs).filter((log) => log.completed).length;
+
+  const longestStreak = (() => {
+    if (!habits.length) return 0;
+    const cursor = new Date(now);
+    let longest = 0;
+    let current = 0;
+    for (let offset = 0; offset < 365; offset += 1) {
+      const dateKey = toDateKey(cursor);
+      const completedCount = habits.filter(
+        (habit) => logs[`${habit.id}-${dateKey}`]?.completed,
+      ).length;
+      if (habits.length > 0 && completedCount === habits.length) {
+        current += 1;
+        longest = Math.max(longest, current);
+      } else {
+        current = 0;
+      }
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return longest;
+  })();
+
   const items = [
-    {name:"To The Moon",detail:"Complete 50 habits",icon:"🚀",progress:0},
-    {name:"Time Master",detail:"Complete 13 focus cycles",icon:"⏰",progress:0},
-    {name:"Routine Rock Star",detail:"Reach a 7-day streak",icon:"🔥",progress:0},
-    {name:"Team Player",detail:"Share 5 milestones",icon:"🤝",progress:0},
+    { name: "To The Moon", detail: "Complete 50 habit check-ins", icon: "🚀", progress: Math.min(100, Math.round((completedCheckIns / 50) * 100)), value: `${completedCheckIns}/50` },
+    { name: "Routine Rock Star", detail: "Reach a 7-day streak", icon: "🔥", progress: Math.min(100, Math.round((longestStreak / 7) * 100)), value: `${longestStreak}/7 days` },
+    { name: "Time Master", detail: "Complete 13 focus cycles", icon: "⏰", progress: 0, value: "0/13" },
+    { name: "Team Player", detail: "Share 5 milestones", icon: "🤝", progress: 0, value: "0/5" },
   ];
-  return <section><div className="page-heading"><div><p className="eyebrow">YOUR COLLECTION</p><h1>Achievements</h1><p>Every milestone starts at zero.</p></div></div><div className="achievement-grid">{items.map(item=><article className="achievement-card" key={item.name}><div className="achievement-orbit"><span>{item.icon}</span></div><h3>{item.name}</h3><p>{item.detail}</p><div className="progress-track"><div style={{width:`${item.progress}%`}} /></div><small className="achievement-progress">{item.progress}% complete</small></article>)}</div></section>;
+  return (
+    <section>
+      <div className="page-heading">
+        <div><p className="eyebrow">YOUR COLLECTION</p><h1>Achievements</h1><p>Milestones update automatically from your progress.</p></div>
+      </div>
+      <div className="achievement-grid">
+        {items.map((item) => (
+          <article className={`achievement-card ${item.progress >= 100 ? "unlocked" : ""}`} key={item.name}>
+            <div className="achievement-orbit"><span>{item.icon}</span></div>
+            <h3>{item.name}</h3>
+            <p>{item.detail}</p>
+            <div className="progress-track"><div style={{ width: `${item.progress}%` }} /></div>
+            <small className="achievement-progress">{item.value} · {item.progress}% complete</small>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export default function App() {
@@ -562,10 +811,10 @@ export default function App() {
 
   const content = useMemo(() => {
     if (!user) return null;
-    if (active === "calendar") return <CalendarView habits={habits} logs={logs} />;
+    if (active === "calendar") return <CalendarView habits={habits} logs={logs} setLogs={setLogs} />;
     if (active === "habits") return <HabitsView habits={habits} logs={logs} openAddHabit={() => { setEditingHabit(null); setShowAdd(true); }} onEdit={editHabit} onDelete={deleteHabit} />;
     if (active === "analytics") return <AnalyticsView habits={habits} logs={logs} />;
-    if (active === "achievements") return <AchievementsView />;
+    if (active === "achievements") return <AchievementView habits={habits} logs={logs} />;
     if (active === "settings") return <SettingsView habits={habits} />;
     return <Dashboard habits={habits} logs={logs} setLogs={setLogs} openAddHabit={() => setShowAdd(true)} openSettings={() => setActive("settings")} search={search} user={user} />;
   }, [active, habits, logs, search, user]);
