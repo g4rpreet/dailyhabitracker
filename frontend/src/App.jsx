@@ -427,17 +427,107 @@ function SettingsView({ habits, onUpdate }) {
   });
   const [alarmTime, setAlarmTime] = useState(localStorage.getItem("habitracker_alarm_time") || "07:30");
   const [saved, setSaved] = useState(false);
+  const [permission, setPermission] = useState(() =>
+    "Notification" in window ? Notification.permission : "unsupported"
+  );
+
+  const enableNotifications = async () => {
+    if (!("Notification" in window)) {
+      setPermission("unsupported");
+      return;
+    }
+    const result = await Notification.requestPermission();
+    setPermission(result);
+  };
+
+  const testReminder = () => {
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("HABITRACKER reminder", {
+        body: "Your daily reminder is ready.",
+      });
+    } else {
+      window.alert("Allow browser notifications first, then send a test reminder.");
+    }
+  };
+
   const save = () => {
     localStorage.setItem("habitracker_alarms", JSON.stringify(alarmsEnabled));
     localStorage.setItem("habitracker_alarm_time", alarmTime);
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2000);
   };
+
+  const updateReminder = async (habit, values) => {
+    await onUpdate(habit.id, values);
+  };
+
   return (
-    <section><div className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1>Settings & alarms</h1></div></div>
-      <div className="settings-grid">
-        <article className="panel settings-card"><div className="panel-heading"><div><span className="panel-kicker">ALARM</span><h2>Daily reminder</h2></div><label className="switch"><input type="checkbox" checked={alarmsEnabled} onChange={(e)=>setAlarmsEnabled(e.target.checked)} /><i /></label></div><div className="settings-content"><label>Reminder time<input type="time" value={alarmTime} onChange={(e)=>setAlarmTime(e.target.value)} /></label><button className="primary-button" onClick={save}>{saved ? "Saved" : "Save alarm"}</button></div></article>
-        <article className="panel settings-card"><div className="panel-heading"><div><span className="panel-kicker">HABITS</span><h2>Manage routines</h2></div></div><div className="settings-habits">{habits.map((habit)=><div key={habit.id}><span>{habit.name}</span><strong>{habit.reminder_enabled ? habit.reminder_time || "Remind" : "No alarm"}</strong></div>)}</div></article>
+    <section>
+      <div className="page-heading">
+        <div><p className="eyebrow">PREFERENCES</p><h1>Settings & alarms</h1><p>Control notifications and tailor reminders for every routine.</p></div>
+      </div>
+      <div className="settings-layout">
+        <div className="settings-primary">
+          <article className="panel settings-card alarm-card">
+            <div className="panel-heading">
+              <div><span className="panel-kicker">DAILY ALARM</span><h2>Morning reminder</h2></div>
+              <label className="switch"><input type="checkbox" checked={alarmsEnabled} onChange={(event) => setAlarmsEnabled(event.target.checked)} /><i /></label>
+            </div>
+            <div className="settings-content">
+              <div className="setting-description">
+                <Bell size={18} />
+                <div><strong>Reminder schedule</strong><span>Receive a gentle daily prompt in this browser.</span></div>
+              </div>
+              <label>Reminder time<input type="time" value={alarmTime} onChange={(event) => setAlarmTime(event.target.value)} /></label>
+              <div className="settings-actions">
+                <button type="button" className="secondary-button" onClick={testReminder}>Test reminder</button>
+                <button type="button" className="primary-button" onClick={save}>{saved ? "Saved" : "Save alarm"}</button>
+              </div>
+            </div>
+          </article>
+
+          <article className="panel settings-card notification-card">
+            <div className="panel-heading"><div><span className="panel-kicker">BROWSER</span><h2>Notification access</h2></div><span className={`permission-status ${permission}`}>{permission === "granted" ? "Allowed" : permission === "denied" ? "Blocked" : "Needs setup"}</span></div>
+            <div className="settings-content">
+              <p>Allow browser notifications so HABITRACKER can show reminders while this page is open.</p>
+              {permission !== "granted" && (
+                <button type="button" className="primary-button" onClick={enableNotifications} disabled={permission === "unsupported"}>
+                  {permission === "unsupported" ? "Notifications unavailable" : "Allow notifications"}
+                </button>
+              )}
+            </div>
+          </article>
+        </div>
+
+        <article className="panel settings-card routines-card">
+          <div className="panel-heading"><div><span className="panel-kicker">ROUTINES</span><h2>Habit reminders</h2></div><strong className="routine-count">{habits.filter((habit) => habit.reminder_enabled).length} active</strong></div>
+          <div className="settings-habits">
+            {habits.length === 0 ? (
+              <div className="settings-empty"><Target size={24} /><strong>No habits yet</strong><span>Create a routine to add its reminder.</span></div>
+            ) : habits.map((habit) => (
+              <div className="settings-habit-row" key={habit.id}>
+                <i style={{ background: habit.color }} />
+                <div className="settings-habit-name"><strong>{habit.name}</strong><span>{habit.category}</span></div>
+                {habit.reminder_enabled && (
+                  <input
+                    className="reminder-time"
+                    type="time"
+                    value={habit.reminder_time || "07:30"}
+                    aria-label={`${habit.name} reminder time`}
+                    onChange={(event) => updateReminder(habit, { reminder_time: event.target.value })}
+                  />
+                )}
+                <label className="mini-switch" aria-label={`Toggle ${habit.name} reminder`}>
+                  <input type="checkbox" checked={Boolean(habit.reminder_enabled)} onChange={(event) => updateReminder(habit, {
+                    reminder_enabled: event.target.checked,
+                    reminder_time: event.target.checked ? (habit.reminder_time || "07:30") : null,
+                  })} />
+                  <i />
+                </label>
+              </div>
+            ))}
+          </div>
+        </article>
       </div>
     </section>
   );
@@ -770,6 +860,50 @@ export default function App() {
     });
   }, [habits]);
 
+  useEffect(() => {
+    if (!habits.length) return;
+    const alarmsEnabled = (() => {
+      try { return JSON.parse(localStorage.getItem("habitracker_alarms") || "false"); }
+      catch { return false; }
+    })();
+    if (!alarmsEnabled && !habits.some((habit) => habit.reminder_enabled)) return;
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+    const checkReminders = () => {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const dateKey = toDateKey(now);
+      const dueHabits = habits.filter((habit) =>
+        habit.reminder_enabled &&
+        habit.reminder_time === hhmm &&
+        !logs[`${habit.id}-${dateKey}`]?.completed
+      );
+      const globalTime = localStorage.getItem("habitracker_alarm_time") || "07:30";
+      if (alarmsEnabled && globalTime === hhmm) {
+        const deliveredKey = `habitracker_global_alarm_${dateKey}_${hhmm}`;
+        if (!localStorage.getItem(deliveredKey)) {
+          new Notification("HABITRACKER daily reminder", {
+            body: "Time to check in on your habits.",
+          });
+          localStorage.setItem(deliveredKey, "sent");
+        }
+      }
+      dueHabits.forEach((habit) => {
+        const deliveredKey = `habitracker_habit_alarm_${habit.id}_${dateKey}_${hhmm}`;
+        if (!localStorage.getItem(deliveredKey)) {
+          new Notification(habit.name, {
+            body: `Reminder for ${habit.target} ${habit.unit}`,
+          });
+          localStorage.setItem(deliveredKey, "sent");
+        }
+      });
+    };
+
+    checkReminders();
+    const interval = window.setInterval(checkReminders, 30000);
+    return () => window.clearInterval(interval);
+  }, [habits, logs]);
+
   const saveProfile = async (name, picture) => {
     const updated = await api("/api/auth/me", { method: "PATCH", body: JSON.stringify({ name }) });
     if (picture) localStorage.setItem(`habitracker_avatar_${user.id}`, picture);
@@ -804,6 +938,14 @@ export default function App() {
     setHabits((items) => items.filter((item) => item.id !== habit.id));
   };
 
+  const updateHabitReminder = async (habitId, payload) => {
+    const habit = await api(`/api/habits/${habitId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+    setHabits((items) => items.map((item) => item.id === habit.id ? habit : item));
+  };
+
   const closeHabitModal = () => {
     setShowAdd(false);
     setEditingHabit(null);
@@ -815,7 +957,7 @@ export default function App() {
     if (active === "habits") return <HabitsView habits={habits} logs={logs} openAddHabit={() => { setEditingHabit(null); setShowAdd(true); }} onEdit={editHabit} onDelete={deleteHabit} />;
     if (active === "analytics") return <AnalyticsView habits={habits} logs={logs} />;
     if (active === "achievements") return <AchievementView habits={habits} logs={logs} />;
-    if (active === "settings") return <SettingsView habits={habits} />;
+    if (active === "settings") return <SettingsView habits={habits} onUpdate={updateHabitReminder} />;
     return <Dashboard habits={habits} logs={logs} setLogs={setLogs} openAddHabit={() => setShowAdd(true)} openSettings={() => setActive("settings")} search={search} user={user} />;
   }, [active, habits, logs, search, user]);
 
