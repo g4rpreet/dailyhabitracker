@@ -337,14 +337,14 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:2px soli
   .analytics-stats { grid-template-columns: 1fr 1fr; }
 }
 
-/* Midnight navy and violet visual system */
+/* Screenshot-matched near-black and violet visual system */
 :root {
-  --ink: #090c16;
-  --ink-soft: #121425;
-  --ink-elevated: #1a1b31;
-  --pearl: #f5f5ff;
-  --pearl-muted: #9ba1b5;
-  --navy-line: #292b43;
+  --ink: #05070c;
+  --ink-soft: #0b0d14;
+  --ink-elevated: #11131d;
+  --pearl: #f7f7fb;
+  --pearl-muted: #9b9dac;
+  --navy-line: #202230;
   --ink-accent: #a78bfa;
 }
 body {
@@ -365,7 +365,7 @@ body {
   color: var(--pearl);
 }
 .sidebar { border-right-color: var(--navy-line); }
-.topbar { border-bottom-color: var(--navy-line); background: rgba(9,12,22,.94); }
+.topbar { border-bottom-color: var(--navy-line); background: rgba(5,7,12,.94); }
 .page-heading h1,
 .panel-heading h2,
 .calendar-toolbar h2,
@@ -399,7 +399,7 @@ body {
 .mobile-nav button.active {
   color: var(--pearl);
 }
-.nav-item.active { background: linear-gradient(90deg, #352651, #202038); }
+.nav-item.active { background: linear-gradient(90deg, #2a1d43, #171725); }
 .nav-item.active::before { background: var(--ink-accent); }
 .primary-button {
   border-color: #7c3aed;
@@ -428,8 +428,8 @@ body {
   box-shadow: 0 10px 24px rgba(124,58,237,.22);
 }
 .auth-page { background: var(--ink); }
-.auth-brand { background: radial-gradient(circle at 72% 68%, #3a2864 0, #1b1833 34%, #090c16 72%); }
-.auth-card-wrap { background: radial-gradient(circle at 50% 20%, #1a1b31 0, #090c16 52%); }
+.auth-brand { background: radial-gradient(circle at 72% 68%, #312050 0, #15121f 34%, #05070c 72%); }
+.auth-card-wrap { background: radial-gradient(circle at 50% 20%, #11131d 0, #05070c 52%); }
 .auth-copy h1 em,
 .auth-heading span,
 .eyebrow,
@@ -542,4 +542,75 @@ body {
   .mobile-nav button { border:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#718096; background:transparent; font-size:9px; }
   .mobile-nav button.active { color:#a78bfa; }
   .calendar-cell { height:78px; }
+}
+
+/* Enforce the screenshot's near-black surfaces across every app page */
+.app-shell,
+body,
+.auth-page,
+.auth-card-wrap {
+  background: #05070c;
+}
+.sidebar,
+.topbar,
+.panel,
+.stat-card,
+.habit-card,
+.achievement-card,
+.calendar-panel,
+.calendar-details,
+.analytics-chart,
+.modal,
+.auth-card,
+.settings-card,
+.calendar-toolbar {
+  background: #0b0d14;
+}
+.stat-card,
+.habit-card,
+.achievement-card,
+.panel,
+.calendar-panel,
+.calendar-details,
+.analytics-chart,
+.modal,
+.auth-card,
+.settings-card,
+.calendar-toolbar,
+.sidebar,
+.topbar,
+.search-box,
+.icon-button,
+.secondary-button,
+.modal input,
+.modal select,
+.settings-content input,
+.auth-card input {
+  border-color: #202230;
+}
+.sidebar,
+.topbar {
+  background: rgba(5,7,12,.96);
+}
+.nav-item:hover,
+.top-link:hover,
+.top-link.active,
+.calendar-habit-row:hover,
+.calendar-cell:hover,
+.mobile-nav {
+  background: #11131d;
+}
+.matrix-scroll {
+  scrollbar-color: #34354a #0b0d14;
+}
+.nav-item.active,
+.auth-brand,
+.auth-card-wrap {
+  background: #0b0d14;
+}
+.nav-item.active {
+  background: linear-gradient(90deg, #2a1d43, #171725);
+}
+.auth-brand {
+  background: radial-gradient(circle at 72% 68%, #312050 0, #15121f 34%, #05070c 72%);
 }
