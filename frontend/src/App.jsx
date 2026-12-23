@@ -15,6 +15,7 @@ import {
   Dumbbell, Eye, EyeOff, Flame, LayoutDashboard, LogOut, Plus, Search, Settings, ChevronLeft, ChevronRight,
   Sparkles, Target, Trophy, Utensils, X,
 } from "lucide-react";
+import appLogo from "./assets/app-logo.png";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const now = new Date();
@@ -107,7 +108,7 @@ function AuthScreen({ onAuth }) {
     <main className="auth-page">
       <section className="auth-brand">
         <div className="auth-brand-top">
-          <div className="brand-logo"><Check size={23} strokeWidth={3} /></div>
+          <div className="brand-logo"><img src={appLogo} alt="HABITRACKER logo" /></div>
           <strong>HABITRACKER</strong>
         </div>
         <div className="auth-copy">
@@ -178,7 +179,7 @@ function Sidebar({ active, setActive, user, onLogout, onEditProfile }) {
   const profilePicture = localStorage.getItem(`habitracker_avatar_${user.id}`);
   return (
     <aside className="sidebar">
-      <button className="brand" onClick={() => setActive("dashboard")}><span className="brand-mark"><Check size={17} strokeWidth={3} /></span><strong>HABITRACKER</strong></button>
+      <button className="brand" onClick={() => setActive("dashboard")}><span className="brand-mark"><img src={appLogo} alt="" /></span><strong>HABITRACKER</strong></button>
       <nav className="nav-list">
         <span className="nav-caption">OVERVIEW</span>
         {navItems.map(({ id, label, icon: Icon }) => (
@@ -207,7 +208,7 @@ function Topbar({ active, setActive, search, setSearch, user, onEditProfile }) {
   const profilePicture = user?.id ? localStorage.getItem(`habitracker_avatar_${user.id}`) : "";
   return (
     <header className="topbar">
-      <button className="mobile-brand" onClick={() => setActive("dashboard")}><span className="brand-mark"><Check size={15} /></span></button>
+      <button className="mobile-brand" onClick={() => setActive("dashboard")}><span className="brand-mark"><img src={appLogo} alt="HABITRACKER" /></span></button>
       <div className="search-box"><Search size={16} /><input id="habit-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search habits..." /><kbd>⌘ K</kbd></div>
       <div className="top-actions">
         {["dashboard", "calendar", "analytics", "achievements"].map((id) => (

@@ -614,3 +614,18 @@ body,
 .auth-brand {
   background: radial-gradient(circle at 72% 68%, #312050 0, #15121f 34%, #05070c 72%);
 }
+
+.brand-mark,
+.brand-logo {
+  overflow: hidden;
+  background: #05070c;
+  border: 1px solid #202230;
+  box-shadow: none;
+}
+.brand-mark img,
+.brand-logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
