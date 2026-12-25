@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -75,6 +75,42 @@ function AuthScreen({ onAuth }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const komorebiFrame = useRef(null);
+  const windPointerDown = useRef(false);
+
+  const sendWindPointer = (type, event) => {
+    const frame = komorebiFrame.current;
+    if (!frame?.contentWindow || !frame.contentDocument) return;
+    const rect = frame.getBoundingClientRect();
+    const pointerEvent = new frame.contentWindow.PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      pointerType: "mouse",
+      clientX: event.clientX - rect.left,
+      clientY: event.clientY - rect.top,
+      button: 0,
+      buttons: type === "pointerup" ? 0 : 1,
+    });
+    frame.contentDocument.dispatchEvent(pointerEvent);
+  };
+
+  const startWind = (event) => {
+    if (windPointerDown.current) return;
+    windPointerDown.current = true;
+    sendWindPointer("pointerdown", event);
+  };
+
+  const moveWind = (event) => {
+    if (!windPointerDown.current) return;
+    sendWindPointer("pointermove", event);
+  };
+
+  const stopWind = (event) => {
+    if (!windPointerDown.current) return;
+    windPointerDown.current = false;
+    sendWindPointer("pointerup", event);
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -108,7 +144,31 @@ function AuthScreen({ onAuth }) {
     <main className="auth-page">
       <section
         className="auth-brand"
+        onPointerEnter={startWind}
+        onPointerMove={moveWind}
+        onPointerLeave={stopWind}
       >
+        <div className="auth-komorebi" aria-hidden="true">
+          <iframe
+            ref={komorebiFrame}
+            title=""
+            tabIndex={-1}
+            src="/komorebi.html"
+            onLoad={(event) => {
+              try {
+                const frameDocument = event.currentTarget.contentDocument;
+                if (!frameDocument) return;
+                frameDocument.documentElement.dataset.sky = "day";
+                frameDocument.querySelectorAll(".page, .colophon, .sit-hint").forEach((element) => {
+                  element.style.display = "none";
+                });
+                frameDocument.body.style.overflow = "hidden";
+              } catch {
+                // The scene remains visible if the frame document is restricted.
+              }
+            }}
+          />
+        </div>
         <div className="auth-brand-top">
           <div className="brand-logo"><img src={appLogo} alt="HABITRACKER logo" /></div>
           <strong>HABITRACKER</strong>
