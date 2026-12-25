@@ -13,7 +13,7 @@ import {
 import {
   Activity, BarChart3, Bell, CalendarDays, Camera, Check, ChevronDown, Clock3,
   Dumbbell, Eye, EyeOff, Flame, LayoutDashboard, LogOut, Plus, Search, Settings, ChevronLeft, ChevronRight,
-  Sparkles, Target, Trophy, Utensils, X, Rocket, Timer, UsersRound,
+  Sparkles, Sun, Moon, Target, Trophy, Utensils, X, Rocket, Timer, UsersRound,
 } from "lucide-react";
 import appLogo from "./assets/app-logo.png";
 
@@ -170,7 +170,7 @@ function Sidebar({ active, setActive, user, onLogout, onEditProfile }) {
   );
 }
 
-function Topbar({ active, setActive, search, setSearch, user, onEditProfile }) {
+function Topbar({ active, setActive, search, setSearch, user, onEditProfile, theme, setTheme }) {
   const initials = (user?.name || "U").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
   const profilePicture = user?.id ? localStorage.getItem(`habitracker_avatar_${user.id}`) : "";
   return (
@@ -181,6 +181,9 @@ function Topbar({ active, setActive, search, setSearch, user, onEditProfile }) {
         {["dashboard", "calendar", "analytics", "achievements"].map((id) => (
           <button key={id} className={`top-link ${active === id ? "active" : ""}`} onClick={() => setActive(id)}>{id[0].toUpperCase() + id.slice(1)}</button>
         ))}
+        <button className="icon-button theme-button" type="button" aria-label={`Switch to ${theme === "day" ? "night" : "day"} mode`} onClick={() => setTheme(theme === "day" ? "night" : "day")}>
+          {theme === "day" ? <Moon size={17} /> : <Sun size={17} />}
+        </button>
         <button className="icon-button" aria-label="Open reminder settings" onClick={() => setActive("settings")}><Bell size={18} /><i /></button>
         <button className="top-profile-button" onClick={onEditProfile} title="Edit profile">
           {profilePicture ? <img src={profilePicture} alt="" /> : initials}
@@ -802,6 +805,20 @@ export default function App() {
   const [showAdd, setShowAdd] = useState(false);
   const [editingHabit, setEditingHabit] = useState(null);
   const [showProfile, setShowProfile] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem("habitracker_theme") || "day");
+
+  useEffect(() => {
+    localStorage.setItem("habitracker_theme", theme);
+    document.documentElement.dataset.theme = theme;
+    document.querySelectorAll(".dashboard-komorebi iframe").forEach((frame) => {
+      try {
+        if (frame.contentDocument) frame.contentDocument.documentElement.dataset.sky = theme;
+      } catch {
+        // Ignore frame restrictions.
+      }
+    });
+  }, [theme]);
+
 
   useEffect(() => {
     const focusSearch = (event) => {
@@ -937,9 +954,31 @@ export default function App() {
   return (
     <div
       className="app-shell"
+      data-theme={theme}
     >
+      <div className="dashboard-komorebi" aria-hidden="true">
+        <iframe
+          title=""
+          tabIndex={-1}
+          src="/komorebi.html"
+          onLoad={(event) => {
+            try {
+              const frameDocument = event.currentTarget.contentDocument;
+              if (!frameDocument) return;
+              frameDocument.documentElement.dataset.sky = theme;
+              frameDocument.querySelectorAll(".page, .colophon, .sit-hint").forEach((element) => {
+                element.style.display = "none";
+              });
+              frameDocument.body.style.overflow = "hidden";
+              frameDocument.documentElement.style.background = "transparent";
+            } catch {
+              // The same-origin scene normally exposes this document.
+            }
+          }}
+        />
+      </div>
       <Sidebar active={active} setActive={setActive} user={user} onLogout={logout} onEditProfile={() => setShowProfile(true)} />
-      <main className="main-area"><Topbar active={active} setActive={setActive} search={search} setSearch={setSearch} user={user} onEditProfile={() => setShowProfile(true)} /><div className="content">{content}</div></main>
+      <main className="main-area"><Topbar active={active} setActive={setActive} search={search} setSearch={setSearch} user={user} onEditProfile={() => setShowProfile(true)} theme={theme} setTheme={setTheme} /><div className="content">{content}</div></main>
       <nav className="mobile-nav" aria-label="Primary navigation">
         {navItems.map(({ id, label, icon: Icon }) => (
           <button key={id} className={active === id ? "active" : ""} onClick={() => setActive(id)}><Icon size={19} /><span>{label}</span></button>

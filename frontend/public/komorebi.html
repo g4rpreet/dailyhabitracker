@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Komorebi æœ¨æ¼ã‚Œæ—¥ (Copy)</title>
+<title>Komorebi 木漏れ日 (Copy)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
   /* Layout: the light is the page. A wall fills the window, two trees lay their
@@ -183,7 +183,7 @@
   .chips label:hover { border-color: var(--quiet); }
   .chips input:checked + label { border-color: var(--vermilion); color: var(--vermilion); }
   .chips input:focus-visible + label { outline: 2px solid var(--vermilion); outline-offset: 2px; }
-  /* The four panes of the ç”°, one per season: three leaves and a pebble. */
+  /* The four panes of the 田, one per season: three leaves and a pebble. */
   .pane-dot { width: 0.95rem; height: 0.95rem; flex: none; background: var(--c, var(--ink-soft)); border-radius: 46%; }
   .pane-dot.s-spring { --c: var(--spring); border-radius: 46% 46% 46% 10%; }
   .pane-dot.s-summer { --c: var(--summer); border-radius: 46% 46% 10% 46%; }
@@ -228,7 +228,7 @@
 
   .sit-hint { position: fixed; left: 0; right: 0; bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 0.8rem; color: var(--quiet); letter-spacing: 0.06em; margin: 0; padding: 0 var(--gutter-r) 0 var(--gutter-l); opacity: 0; pointer-events: none; }
   .is-sitting .top, .is-sitting .poem, .is-sitting .colophon { opacity: 0; pointer-events: none; }
-  /* A sideways drag is wind and an upward one still scrolls; in ç•™ç™½ every drag is wind. */
+  /* A sideways drag is wind and an upward one still scrolls; in 留白 every drag is wind. */
   html { touch-action: pan-y pinch-zoom; }
   html.k-sitting, html.k-sitting body { touch-action: pinch-zoom; }
   .is-sitting.just-sat .sit-hint { opacity: 1; }
@@ -252,11 +252,11 @@
 <div class="page" id="page" lang="en">
   <div class="first">
     <header class="top">
-      <p class="plate"><span class="plate-name">HABITRACKER</span><span class="plate-gloss" data-t="gloss">komorebi, sunlight through leaves</span></p>
+      <p class="plate"><span class="plate-name" lang="ja">木漏れ日</span><span class="plate-gloss" data-t="gloss">komorebi, sunlight through leaves</span></p>
       <div class="top-acts">
         <button type="button" class="quiet-btn" id="sit" data-t="sit">Sit a while</button>
         <button type="button" class="quiet-btn" id="sky" aria-pressed="false">Moonlight</button>
-        <button type="button" class="quiet-btn" id="lang" hidden aria-hidden="true">English</button>
+        <button type="button" class="quiet-btn" id="lang">中文</button>
       </div>
     </header>
 
@@ -282,8 +282,8 @@
           <button type="button" class="quiet-btn" id="copy" data-t="copy">Copy link to this scene</button>
           <span class="said" id="said" role="status" aria-live="polite"></span>
         </div>
-        <button type="button" class="sig" id="sig" aria-label="HABITRACKER">
-          <img class="mark" alt="" width="24" height="24"><span>H</span>
+        <button type="button" class="sig" id="sig" aria-label="Jiyu">
+          <img class="mark" alt="" width="24" height="24"><span lang="zh-Hant">季遇</span>
         </button>
       </div>
       <input class="link-out" id="linkOut" type="text" readonly hidden aria-label="Link to this scene">
@@ -294,14 +294,16 @@
   <footer class="colophon" id="colophon">
     <p class="colophon-head">
       <img class="mark" alt="" width="34" height="34">
-      <span><span class="wordmark">HABITRACKER</span><span class="wordmark-latin">Daily habits</span></span>
+      <span><span class="wordmark" lang="zh-Hant">季遇</span><span class="wordmark-latin">Jiyu</span></span>
     </p>
     <p class="tagline" data-t="tagline">Enough days make a season.</p>
     <p class="say" id="sayToday"></p>
-    <p class="say" data-t="say2">HABITRACKER keeps each day as a small record of consistency. No streak pressure, only steady progress.</p>
+    <p class="say" data-t="say2">Jiyu keeps each day as a few colours from your photographs. No streaks, nothing scored; the photographs stay on your phone.</p>
     <ul class="links">
-      <li><a id="lnSite" href="/" rel="noopener">HABITRACKER</a></li>
-      <li><a href="/" rel="noopener">Daily habits</a></li>
+      <li><a id="lnSite" href="https://meetjiyu.app/en" target="_blank" rel="noopener">meetjiyu.app</a></li>
+      <li><a href="https://apps.apple.com/us/app/jiyu-days-into-seasons/id6789923573" target="_blank" rel="noopener">App Store</a></li>
+      <li><a href="https://www.threads.com/@funclosure" target="_blank" rel="noopener">Threads</a></li>
+      <li><a href="https://funclosure.xyz" target="_blank" rel="noopener">funclosure.xyz</a></li>
     </ul>
   </footer>
   <p class="sit-hint" id="sitHint" data-t="sitHint" aria-hidden="true">Drag for wind. Tap to bring the words back.</p>
@@ -333,59 +335,59 @@
      The thirteen are Jiyu's own (KomorebiTree.all): leaf, arrangement and
      habit, value for value. The last four are this page's guests. */
   var PLANTS = [
-    { id: "maple", en: "Japanese maple", zh: "é›žçˆªæ§­", latin: "Acer palmatum",
-      note: ["Seven-pointed leaves in opposite pairs, on level tiers.", "ä¸ƒè£‚çš„æŽŒç‹€è‘‰å…©å…©å°ç”Ÿï¼Œä¸€å±¤ä¸€å±¤å¹³å¹³å±•é–‹ã€‚"],
+    { id: "maple", en: "Japanese maple", zh: "雞爪槭", latin: "Acer palmatum",
+      note: ["Seven-pointed leaves in opposite pairs, on level tiers.", "七裂的掌狀葉兩兩對生，一層一層平平展開。"],
       leaf: "palmate", size: [15, 22], aspect: [0.9, 1], stem: [9, 14], arr: "opposite", spacing: 26, droop: [0.1, 0.3], spread: 0.95, child: [0.6, 0.8], depth: 5, weep: 0 },
-    { id: "ginkgo", en: "Ginkgo", zh: "éŠ€æ", latin: "Ginkgo biloba",
-      note: ["Notched fans, crowded three to five on short spurs.", "æœ‰ç¼ºåˆ»çš„æ‰‡è‘‰ï¼Œä¸‰äº”ç‰‡ä¸€ç°‡æ“ åœ¨çŸ­æžä¸Šã€‚"],
+    { id: "ginkgo", en: "Ginkgo", zh: "銀杏", latin: "Ginkgo biloba",
+      note: ["Notched fans, crowded three to five on short spurs.", "有缺刻的扇葉，三五片一簇擠在短枝上。"],
       leaf: "fan", size: [11, 16], aspect: [1, 1], stem: [8, 13], arr: "spur", spacing: 30, droop: [0.2, 0.45], spread: 0.5, child: [0.62, 0.82], depth: 4, weep: 0 },
-    { id: "willow", en: "Weeping willow", zh: "åž‚æŸ³", latin: "Salix babylonica",
-      note: ["Narrow blades on long shoots that hang straight down.", "ç´°é•·çš„è‘‰ï¼Œé•·åœ¨å¾€ä¸‹åž‚çš„é•·æžä¸Šã€‚"],
+    { id: "willow", en: "Weeping willow", zh: "垂柳", latin: "Salix babylonica",
+      note: ["Narrow blades on long shoots that hang straight down.", "細長的葉，長在往下垂的長枝上。"],
       leaf: "lance", size: [16, 22], aspect: [0.16, 0.2], stem: [1.5, 3], arr: "alternate", spacing: 9, droop: [0.05, 0.15], spread: 0.7, child: [0.8, 0.98], depth: 4, weep: 0.6 },
-    { id: "camphor", en: "Camphor", zh: "æ¨Ÿæ¨¹", latin: "Cinnamomum camphora",
-      note: ["Glossy ovals, one after another, in a dense round crown.", "æ²¹äº®çš„åµå½¢è‘‰äº’ç”Ÿï¼Œæ¨¹å† åˆå¯†åˆåœ“ã€‚"],
+    { id: "camphor", en: "Camphor", zh: "樟樹", latin: "Cinnamomum camphora",
+      note: ["Glossy ovals, one after another, in a dense round crown.", "油亮的卵形葉互生，樹冠又密又圓。"],
       leaf: "ovate", size: [13, 18], aspect: [0.42, 0.5], stem: [4, 7], arr: "alternate", spacing: 13, droop: [0.15, 0.35], spread: 0.65, child: [0.6, 0.8], depth: 5, weep: 0 },
-    { id: "banyan", en: "Chinese banyan", zh: "æ¦•æ¨¹", latin: "Ficus microcarpa",
-      note: ["Small crowded ovals on a wide, heavy crown.", "å°å°çš„åµå½¢è‘‰æ“ å¾—å¾ˆå¯†ï¼Œæ¨¹å† å¯¬è€Œæ²‰ã€‚"],
+    { id: "banyan", en: "Chinese banyan", zh: "榕樹", latin: "Ficus microcarpa",
+      note: ["Small crowded ovals on a wide, heavy crown.", "小小的卵形葉擠得很密，樹冠寬而沉。"],
       leaf: "ovate", size: [8, 11], aspect: [0.45, 0.55], stem: [2, 4], arr: "alternate", spacing: 8, droop: [0.1, 0.3], spread: 0.6, child: [0.62, 0.8], depth: 5, weep: 0.08 },
-    { id: "katsura", en: "Katsura", zh: "é€£é¦™æ¨¹", latin: "Cercidiphyllum japonicum",
-      note: ["Small round hearts in pairs, fine and airy.", "å°å°çš„åœ“å¿ƒå½¢è‘‰æˆå°ç”Ÿï¼Œç–ç–æœ—æœ—ã€‚"],
+    { id: "katsura", en: "Katsura", zh: "連香樹", latin: "Cercidiphyllum japonicum",
+      note: ["Small round hearts in pairs, fine and airy.", "小小的圓心形葉成對生，疏疏朗朗。"],
       leaf: "heartRound", size: [8, 11], aspect: [0.95, 1.05], stem: [6, 10], arr: "opposite", spacing: 18, droop: [0.2, 0.45], spread: 0.75, child: [0.6, 0.82], depth: 5, weep: 0.05 },
-    { id: "bauhinia", en: "Hong Kong orchid tree", zh: "æ´‹ç´«èŠ", latin: "Bauhinia Ã— blakeana",
-      note: ["Two-lobed leaves like a hoofprint, on spreading limbs.", "è‘‰å­è£‚æˆå…©ç“£ï¼Œåƒä¸€æžšè¹„å°ï¼Œæžæ¢å‘å¤–ä¼¸å±•ã€‚"],
+    { id: "bauhinia", en: "Hong Kong orchid tree", zh: "洋紫荊", latin: "Bauhinia × blakeana",
+      note: ["Two-lobed leaves like a hoofprint, on spreading limbs.", "葉子裂成兩瓣，像一枚蹄印，枝條向外伸展。"],
       leaf: "bilobed", size: [14, 19], aspect: [1.05, 1.15], stem: [7, 11], arr: "alternate", spacing: 22, droop: [0.25, 0.5], spread: 0.85, child: [0.6, 0.8], depth: 4, weep: 0.12 },
-    { id: "oak", en: "Oak", zh: "æ«Ÿ", latin: "Quercus",
-      note: ["Round-lobed leaves gathered at the twig ends.", "åœ“è£‚çš„è‘‰ï¼Œèšåœ¨æžæ¢¢ã€‚"],
+    { id: "oak", en: "Oak", zh: "櫟", latin: "Quercus",
+      note: ["Round-lobed leaves gathered at the twig ends.", "圓裂的葉，聚在枝梢。"],
       leaf: "lobed", size: [15, 21], aspect: [0.45, 0.55], stem: [2, 4], arr: "tips", spacing: 14, droop: [0.1, 0.3], spread: 0.8, child: [0.58, 0.78], depth: 5, weep: 0 },
-    { id: "chestnut", en: "Horse chestnut", zh: "ä¸ƒè‘‰æ¨¹", latin: "Aesculus",
-      note: ["Seven leaflets from one point, like an open hand.", "ä¸ƒç‰‡å°è‘‰å¾žä¸€é»žå±•é–‹ï¼Œåƒå¼µé–‹çš„æ‰‹ã€‚"],
+    { id: "chestnut", en: "Horse chestnut", zh: "七葉樹", latin: "Aesculus",
+      note: ["Seven leaflets from one point, like an open hand.", "七片小葉從一點展開，像張開的手。"],
       leaf: "palmateCompound", size: [17, 23], aspect: [0.28, 0.32], stem: [12, 18], arr: "opposite", spacing: 34, droop: [0.25, 0.5], spread: 0.7, child: [0.6, 0.78], depth: 4, weep: 0.1 },
-    { id: "rowan", en: "Rowan", zh: "èŠ±æ¥¸", latin: "Sorbus",
-      note: ["Feathered leaves of eleven to fifteen leaflets, on an open crown.", "ç¾½ç‹€è¤‡è‘‰ï¼Œåä¸€åˆ°åäº”ç‰‡å°è‘‰ï¼Œæ¨¹å½¢é–‹æœ—ã€‚"],
+    { id: "rowan", en: "Rowan", zh: "花楸", latin: "Sorbus",
+      note: ["Feathered leaves of eleven to fifteen leaflets, on an open crown.", "羽狀複葉，十一到十五片小葉，樹形開朗。"],
       leaf: "pinnate", size: [18, 24], aspect: [0.17, 0.2], stem: [4, 7], arr: "alternate", spacing: 30, droop: [0.3, 0.55], spread: 0.65, child: [0.6, 0.8], depth: 4, weep: 0.15 },
-    { id: "flame", en: "Flame tree", zh: "é³³å‡°æœ¨", latin: "Delonix regia",
-      note: ["Twice-feathered leaves under a wide umbrella.", "äºŒå›žç¾½ç‹€çš„ç´°è‘‰ï¼Œæ’æˆä¸€æŠŠå¯¬å‚˜ã€‚"],
+    { id: "flame", en: "Flame tree", zh: "鳳凰木", latin: "Delonix regia",
+      note: ["Twice-feathered leaves under a wide umbrella.", "二回羽狀的細葉，撐成一把寬傘。"],
       leaf: "bipinnate", size: [20, 28], aspect: [0.2, 0.24], stem: [4, 7], arr: "alternate", spacing: 26, droop: [0.35, 0.6], spread: 1.1, child: [0.62, 0.84], depth: 4, weep: -0.05 },
-    { id: "bamboo", en: "Bamboo", zh: "ç«¹", latin: "Phyllostachys",
-      note: ["Narrow blades in fans of four to six, at arching tips.", "çª„é•·çš„è‘‰å››åˆ°å…­ç‰‡æˆæ‰‡ï¼Œé•·åœ¨å½Žåž‚çš„æžæ¢¢ã€‚"],
+    { id: "bamboo", en: "Bamboo", zh: "竹", latin: "Phyllostachys",
+      note: ["Narrow blades in fans of four to six, at arching tips.", "窄長的葉四到六片成扇，長在彎垂的枝梢。"],
       leaf: "blade", size: [18, 26], aspect: [0.12, 0.15], stem: [2, 4], arr: "tips", spacing: 16, droop: [0.3, 0.55], spread: 0.55, child: [0.7, 0.9], depth: 4, weep: 0.3 },
-    { id: "coconut", en: "Coconut palm", zh: "æ¤°å­", latin: "Cocos nucifera",
-      note: ["A dozen arching fronds from one crown, on a single trunk.", "åå¹¾ç‰‡ç¾½è‘‰ï¼Œå¾žæ¨¹é ‚ä¸€åœˆæ’é–‹ã€‚"],
+    { id: "coconut", en: "Coconut palm", zh: "椰子", latin: "Cocos nucifera",
+      note: ["A dozen arching fronds from one crown, on a single trunk.", "十幾片羽葉，從樹頂一圈撐開。"],
       leaf: "frond", size: [80, 104], droop: [0.25, 0.5], depth: 0, weep: 0,
       crown: { mode: "frond", count: [12, 15], pairs: 30, reach: 0.25, half: 2.2, side: 1, sag: [0.25, 0.5], midrib: 2.4, flutter: 0.04, rate: 2.6, trunk: true } },
-    { id: "wisteria", en: "Wisteria", zh: "ç´«è—¤", latin: "Wisteria sinensis",
-      note: ["Feathered leaves on twining vines, and flowers hanging in long clusters.", "ç¾½ç‹€è‘‰é•·åœ¨çºç¹žçš„è—¤ä¸Šï¼ŒèŠ±ä¸€ä¸²ä¸²åž‚ä¸‹ä¾†ã€‚"],
+    { id: "wisteria", en: "Wisteria", zh: "紫藤", latin: "Wisteria sinensis",
+      note: ["Feathered leaves on twining vines, and flowers hanging in long clusters.", "羽狀葉長在纏繞的藤上，花一串串垂下來。"],
       leaf: "wisteria", size: [16, 22], aspect: [1, 1], stem: [3, 5], arr: "alternate", spacing: 30, droop: [0.35, 0.6], spread: 0.85, child: [0.7, 0.92], depth: 4, weep: 0.28,
       hang: { kind: "raceme", size: [19, 30], gap: 30, chance: 0.72 } },
-    { id: "ivy", en: "Ivy", zh: "å¸¸æ˜¥è—¤", latin: "Hedera helix",
-      note: ["Three- to five-lobed leaves, one after another along trailing stems.", "ä¸‰åˆ°äº”è£‚çš„è‘‰ï¼Œæ²¿è‘—åž‚ä¸‹çš„èŽ–äº’ç”Ÿã€‚"],
+    { id: "ivy", en: "Ivy", zh: "常春藤", latin: "Hedera helix",
+      note: ["Three- to five-lobed leaves, one after another along trailing stems.", "三到五裂的葉，沿著垂下的莖互生。"],
       leaf: "ivy", size: [9, 13], aspect: [0.9, 1.05], stem: [5, 9], arr: "alternate", spacing: 15, droop: [0.2, 0.5], spread: 0.55, child: [0.75, 0.98], depth: 4, weep: 0.78 },
-    { id: "fern", en: "Boston fern", zh: "æ³¢å£«é “è•¨", latin: "Nephrolepis exaltata",
-      note: ["Sword-shaped fronds arching out of a hanging basket.", "åŠå½¢çš„ç¾½è‘‰ï¼Œå¾žåŠç›†è£¡å‘å¤–å½Žåž‚ã€‚"],
+    { id: "fern", en: "Boston fern", zh: "波士頓蕨", latin: "Nephrolepis exaltata",
+      note: ["Sword-shaped fronds arching out of a hanging basket.", "劍形的羽葉，從吊盆裡向外彎垂。"],
       leaf: "frond", size: [50, 74], droop: [0.2, 0.9], depth: 0, weep: 0,
       crown: { mode: "frond", count: [18, 23], pairs: 22, reach: 0.15, half: 2.5, side: 1.3, sag: [0.2, 0.5], midrib: 1.5, flutter: 0.05, rate: 2.2, basket: true } },
-    { id: "monstera", en: "Monstera", zh: "é¾œèƒŒèŠ‹", latin: "Monstera deliciosa",
-      note: ["Broad split leaves with holes, on long stalks from a pot by the window.", "å¯¬å¤§çš„è£‚è‘‰å¸¶è‘—å­”æ´žï¼Œé•·æŸ„å¾žçª—é‚Šçš„ç›†è£¡ä¼¸å‡ºä¾†ã€‚"],
+    { id: "monstera", en: "Monstera", zh: "龜背芋", latin: "Monstera deliciosa",
+      note: ["Broad split leaves with holes, on long stalks from a pot by the window.", "寬大的裂葉帶著孔洞，長柄從窗邊的盆裡伸出來。"],
       leaf: "monstera", size: [100, 160], droop: [0.2, 0.6], depth: 0, weep: 0,
       crown: { mode: "blade", count: [6, 8], blade: [50, 68], midrib: 3.2, floor: true } }
   ];
@@ -590,7 +592,7 @@
         base = Math.atan2(2 * u * (C[q + 3] - C[q + 1]) + 2 * t * (C[q + 5] - C[q + 3]), 2 * u * (C[q + 2] - C[q]) + 2 * t * (C[q + 4] - C[q + 2]));
       } else { sx = st.ox; sy = st.oy; base = st.baseAngle; }
       var a = base + lang[i], d = ld[i], ph = lph[i];
-      /* Gravity is a + kÂ·cos(a): continuous, so nothing flips as a limb sways
+      /* Gravity is a + k·cos(a): continuous, so nothing flips as a limb sways
          across vertical. */
       if (d > 0 && weep !== 0) a += weep * Math.cos(a);
       if (amp > 0) {
@@ -666,7 +668,7 @@
     st.plant = pl; st.weep = pl.weep; st.ox = spec.x; st.oy = spec.y; st.baseAngle = spec.baseAngle; st.leafScale = spec.leafScale;
 
     /* Fit the still skeleton's outer limbs to the box: one uniform scale and
-       a shift, by the 3rdâ€“97th percentile so a stray twig cannot decide it. */
+       a shift, by the 3rd–97th percentile so a stray twig cannot decide it. */
     poseLimbs(st, 0, 0, null);
     var xs = [], ys = [], i, C = st.curves;
     for (i = 0; i < st.n; i++) {
@@ -870,9 +872,9 @@
   /* The wall's colour: Jiyu's paper washed with a season (the washes
      meetjiyu.app lays on its own paper, a little stronger), or with the solar
      term the sun is in today. The term's colour is the app's TermTint ring:
-     the four season primaries peaking at æ˜¥åˆ† å¤è‡³ ç§‹åˆ† å†¬è‡³, every longitude
+     the four season primaries peaking at 春分 夏至 秋分 冬至, every longitude
      between them mixed through OKLab. */
-  var TERM_ZH = ["ç«‹æ˜¥", "é›¨æ°´", "é©šèŸ„", "æ˜¥åˆ†", "æ¸…æ˜Ž", "ç©€é›¨", "ç«‹å¤", "å°æ»¿", "èŠ’ç¨®", "å¤è‡³", "å°æš‘", "å¤§æš‘", "ç«‹ç§‹", "è™•æš‘", "ç™½éœ²", "ç§‹åˆ†", "å¯’éœ²", "éœœé™", "ç«‹å†¬", "å°é›ª", "å¤§é›ª", "å†¬è‡³", "å°å¯’", "å¤§å¯’"];
+  var TERM_ZH = ["立春", "雨水", "驚蟄", "春分", "清明", "穀雨", "立夏", "小滿", "芒種", "夏至", "小暑", "大暑", "立秋", "處暑", "白露", "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至", "小寒", "大寒"];
   var TERM_EN = ["Beginning of Spring", "Rain Water", "Awakening of Insects", "Spring Equinox", "Pure Brightness", "Grain Rain", "Beginning of Summer", "Grain Buds", "Grain in Ear", "Summer Solstice", "Minor Heat", "Major Heat", "Beginning of Autumn", "End of Heat", "White Dew", "Autumn Equinox", "Cold Dew", "Frost's Descent", "Beginning of Winter", "Minor Snow", "Major Snow", "Winter Solstice", "Minor Cold", "Major Cold"];
   function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
   function gam(c) { c = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, c * 255)); }
@@ -1042,7 +1044,7 @@
     }
     return (PANES[kind] = p);
   }
-  /* local unit square â†’ CSS px: [scale, skew, x, y] */
+  /* local unit square → CSS px: [scale, skew, x, y] */
   function windowFrame() {
     var narrow = vw / vh < 1, s = narrow ? Math.min(vw * 0.86, vh * 0.47) : Math.min(vw * 0.44, vh * 0.66);
     var x = narrow ? (vw - s) / 2 : vw * 0.56 - s / 2, y = narrow ? vh * 0.1 : vh * 0.13;
@@ -1354,7 +1356,7 @@
     return n;
   }
 
-  /* ======================= look: knobs â†’ targets ======================= */
+  /* ======================= look: knobs → targets ======================= */
   var grainEl = D.getElementById("grain"), grainMade = {}, booted = false;
   function applyLook(instant) {
     var h = hourNow(), hr = HOURS[h], night = !!hr.night;
@@ -1553,14 +1555,14 @@
   /* ======================= words ======================= */
   var T = {
     en: {
-      gloss: "komorebi, sunlight through leaves", sit: "Sit a while", toNight: "Moonlight", toDay: "Daylight", lang: "English", close: "Done", about: "About HABITRACKER",
+      gloss: "komorebi, sunlight through leaves", sit: "Sit a while", toNight: "Moonlight", toDay: "Daylight", lang: "中文", close: "Done", about: "About Jiyu",
       hint: "Touch a word to change it. Tap the wall to sit a while; drag across it to send the wind in.",
       sitHint: "Drag for wind. Tap to bring the words back.",
       copy: "Copy link to this scene", copied: "Link copied.", blocked: "Copying is not allowed here. The link is below.",
       tagline: "Enough days make a season.",
-      say1: "This is the light of HABITRACKER: a real tree for each day, its shadow on a sheet of paper. ",
+      say1: "This is the light on Jiyu's home screen: a real tree for each day, its shadow on a sheet of paper. ",
       today: "Today, ", todayEnd: ".",
-      say2: "HABITRACKER keeps each day as a small record of consistency. No streak pressure, only steady progress.",
+      say2: "Jiyu keeps each day as a few colours from your photographs. No streaks, nothing scored; the photographs stay on your phone.",
       names: ["", "", "over ", ""], pair: function (a, b) { return a + " over " + b; }, sep: ", ", stop: ".",
       title: { near: "The near tree", far: "The far tree", leaves: "Leaves", shade: "Shade", soft: "Distance from the wall", wind: "Wind", spots: "Sun spots", hour: "Hour", tint: "Colour of the shade", surface: "What the light falls on", window: "Window" },
       ends: { leaves: ["sparse", "thick"], shade: ["faint", "heavy"], soft: ["against the wall", "far away"], wind: ["still", "gusty"], spots: ["none", "everywhere"], hour: ["dawn", "moonlight"] },
@@ -1583,34 +1585,34 @@
       winNote: "The four panes are Jiyu's mark: three leaves and a pebble."
     },
     zh: {
-      gloss: "komorebiï¼Œç©¿éŽè‘‰éš™çš„é™½å…‰", sit: "ç•™ç™½", toNight: "æœˆå…‰", toDay: "æ—¥å…‰", lang: "English", close: "å¥½äº†", about: "é—œæ–¼å­£é‡",
-      hint: "é»žä¸€å€‹è©žï¼Œæ›ä¸€ç¨®å…‰æ™¯ã€‚é»žä¸€ä¸‹ç‰†ï¼Œç•™ç™½ï¼›åœ¨ç‰†ä¸Šæ‹–éŽï¼Œé¢¨å°±å¹é€²ä¾†ã€‚",
-      sitHint: "æ‹–ä¸€ä¸‹ï¼Œæœ‰é¢¨ï¼›é»žä¸€ä¸‹ï¼Œå­—å°±å›žä¾†ã€‚",
-      copy: "è¤‡è£½é€™ç‰‡å…‰æ™¯çš„é€£çµ", copied: "é€£çµå·²è¤‡è£½ã€‚", blocked: "é€™è£¡ä¸èƒ½è‡ªå‹•è¤‡è£½ï¼Œé€£çµåœ¨ä¸‹é¢ã€‚",
-      tagline: "æŠŠæ—¥å­éŽæˆå­£ç¯€",
-      say1: "é€™æ˜¯å­£é‡ä¸»ç•«é¢ä¸Šçš„å…‰ï¼šæ¯å¤©ä¸€æ£µçœŸçš„æ¨¹ï¼Œå½±å­è½åœ¨ä¸€å¼µç´™ä¸Šã€‚",
-      today: "ä»Šå¤©ï¼Œ", todayEnd: "ã€‚",
-      say2: "å­£é‡å¾žä½ çš„ç…§ç‰‡è£¡å–å‡ºå¹¾ç¨®é¡è‰²ï¼Œç•™ä½œé€™ä¸€å¤©ã€‚ä¸è¨ˆåˆ†ï¼Œä¸ç®—é€£çºŒå¤©æ•¸ï¼›ç…§ç‰‡åªç•™åœ¨ä½ çš„æ‰‹æ©Ÿè£¡ã€‚",
-      names: ["", "åœ¨è¿‘ï¼Œ", "", "åœ¨é ã€‚"], pair: function (a, b) { return a + "åœ¨è¿‘ï¼Œ" + b + "åœ¨é "; }, sep: "ï¼Œ", stop: "ã€‚",
-      title: { near: "è¿‘è™•çš„æ¨¹", far: "é è™•çš„æ¨¹", leaves: "è‘‰å­ç–å¯†", shade: "å½±å­æ·±æ·º", soft: "é›¢ç‰†å¤šé ", wind: "é¢¨", spots: "å…‰æ–‘", hour: "æ™‚è¾°", tint: "å½±å­çš„é¡è‰²", surface: "å…‰è½åœ¨å“ªè£¡", window: "çª—" },
-      ends: { leaves: ["ç–", "å¯†"], shade: ["æ·¡", "æ²‰"], soft: ["è²¼è‘—ç‰†", "å¾ˆé "], wind: ["éœ", "é™£é¢¨"], spots: ["æ²’æœ‰", "åˆ°è™•éƒ½æ˜¯"], hour: ["æ‹‚æ›‰", "æœˆå…‰"] },
-      leaves: ["è‘‰å­ç¨€ç¨€çš„", "è‘‰å­ç–ç–çš„", "è‘‰å­ä¸ç–ä¸å¯†", "è‘‰å­èŒ‚å¯†", "è‘‰å­å¯†å¯†å¯¦å¯¦"],
-      shade: ["å½±å­æ¥µæ·¡", "å½±å­æ·¡æ·¡çš„", "å½±å­æ·±æ·ºå‰›å¥½", "å½±å­æ·±", "å½±å­å¾ˆæ²‰"],
-      soft: ["è²¼è‘—ç‰†", "é è¿‘ç‰†", "é›¢ç‰†ä¸€æ­¥", "éš”è‘—é™¢å­", "é åœ¨åœ’å­é‚£é ­"],
-      wind: ["æ²’æœ‰é¢¨", "ä¸€çµ²é¢¨", "å¾®é¢¨", "é¢¨ä¸åœ", "ä¸€é™£ä¸€é™£çš„é¢¨"],
-      spots: ["æ²’æœ‰å…‰æ–‘", "å¹¾é»žå…‰æ–‘", "å…‰æ–‘é»žé»ž", "å…‰æ–‘ä¸å°‘", "æ»¿æ˜¯å…‰æ–‘"],
-      hour: ["æ‹‚æ›‰", "ä¸Šåˆ", "æ­£åˆ", "åˆå¾Œ", "å¤•ç…§", "è–„æš®", "æœˆå…‰ä¸‹"],
-      tint: { ink: "ç´ å¢¨è‰²çš„å½±å­", spring: "æ˜¥ç¶ çš„å½±å­", summer: "å¤éº¥çš„å½±å­", autumn: "ç§‹æŸ¿çš„å½±å­", winter: "å†¬è—çš„å½±å­", hue: "ç…§ç‰‡è£¡å–ä¾†çš„å…©è‰²" },
-      surface: { paper: "è½åœ¨ç´™ä¸Š", washi: "è½åœ¨å’Œç´™ä¸Š", linen: "è½åœ¨éº»å¸ƒä¸Š", plaster: "è½åœ¨ç°æ³¥ç‰†ä¸Š", cedar: "è½åœ¨æ‰æœ¨æ¿ä¸Š" },
-      window: { open: "é ­ä¸Šæ˜¯é–‹é—Šçš„å¤©", window: "é€éŽä¸€æ‰‡ç”°å­—çª—", round: "é€éŽä¸€æ‰‡åœ“çª—" },
-      tintChip: { ink: "ç´ å¢¨", spring: "æ˜¥", summer: "å¤", autumn: "ç§‹", winter: "å†¬", hue: "å¾žç…§ç‰‡" },
-      surfaceChip: { paper: "ç´™", washi: "å’Œç´™", linen: "éº»å¸ƒ", plaster: "ç°æ³¥ç‰†", cedar: "æ‰æœ¨æ¿" },
-      windowChip: { open: "é–‹é—Šçš„å¤©", window: "ç”°å­—çª—", round: "åœ“çª—" },
-      wallTitle: "é¡è‰²", wallChip: { plain: "ç´ ", springwash: "æ˜¥", summerwash: "å¤", autumnwash: "ç§‹", winterwash: "å†¬", termwash: TERM.zh },
-      wallName: { springwash: "æ˜¥", summerwash: "å¤", autumnwash: "ç§‹", winterwash: "å†¬", termwash: TERM.zh },
-      wallNote: "å­£é‡çš„ç´™ï¼ŒæŸ“ä¸Šä¸€é»žå­£ç¯€çš„é¡è‰²ã€‚æœ€å¾Œä¸€å€‹è·Ÿè‘—å¤ªé™½èµ°ï¼Œæ˜¯ä»Šå¤©æ‰€åœ¨çš„ç¯€æ°£ã€‚",
-      photo: "å¾žä¸€å¼µç…§ç‰‡å–å…©è‰²", photoNote: "åªåœ¨é€™å€‹ç€è¦½å™¨è£¡è®€å–ï¼Œä¸æœƒä¸Šå‚³ã€‚", photoBad: "é€™å€‹æª”æ¡ˆæ‰“ä¸é–‹æˆåœ–ç‰‡ã€‚",
-      winNote: "å››æ ¼çª—æ˜¯å­£é‡çš„æ¨™èªŒï¼šä¸‰ç‰‡è‘‰å­ï¼Œä¸€é¡†åµçŸ³ã€‚"
+      gloss: "komorebi，穿過葉隙的陽光", sit: "留白", toNight: "月光", toDay: "日光", lang: "English", close: "好了", about: "關於季遇",
+      hint: "點一個詞，換一種光景。點一下牆，留白；在牆上拖過，風就吹進來。",
+      sitHint: "拖一下，有風；點一下，字就回來。",
+      copy: "複製這片光景的連結", copied: "連結已複製。", blocked: "這裡不能自動複製，連結在下面。",
+      tagline: "把日子過成季節",
+      say1: "這是季遇主畫面上的光：每天一棵真的樹，影子落在一張紙上。",
+      today: "今天，", todayEnd: "。",
+      say2: "季遇從你的照片裡取出幾種顏色，留作這一天。不計分，不算連續天數；照片只留在你的手機裡。",
+      names: ["", "在近，", "", "在遠。"], pair: function (a, b) { return a + "在近，" + b + "在遠"; }, sep: "，", stop: "。",
+      title: { near: "近處的樹", far: "遠處的樹", leaves: "葉子疏密", shade: "影子深淺", soft: "離牆多遠", wind: "風", spots: "光斑", hour: "時辰", tint: "影子的顏色", surface: "光落在哪裡", window: "窗" },
+      ends: { leaves: ["疏", "密"], shade: ["淡", "沉"], soft: ["貼著牆", "很遠"], wind: ["靜", "陣風"], spots: ["沒有", "到處都是"], hour: ["拂曉", "月光"] },
+      leaves: ["葉子稀稀的", "葉子疏疏的", "葉子不疏不密", "葉子茂密", "葉子密密實實"],
+      shade: ["影子極淡", "影子淡淡的", "影子深淺剛好", "影子深", "影子很沉"],
+      soft: ["貼著牆", "靠近牆", "離牆一步", "隔著院子", "遠在園子那頭"],
+      wind: ["沒有風", "一絲風", "微風", "風不停", "一陣一陣的風"],
+      spots: ["沒有光斑", "幾點光斑", "光斑點點", "光斑不少", "滿是光斑"],
+      hour: ["拂曉", "上午", "正午", "午後", "夕照", "薄暮", "月光下"],
+      tint: { ink: "素墨色的影子", spring: "春綠的影子", summer: "夏麥的影子", autumn: "秋柿的影子", winter: "冬藍的影子", hue: "照片裡取來的兩色" },
+      surface: { paper: "落在紙上", washi: "落在和紙上", linen: "落在麻布上", plaster: "落在灰泥牆上", cedar: "落在杉木板上" },
+      window: { open: "頭上是開闊的天", window: "透過一扇田字窗", round: "透過一扇圓窗" },
+      tintChip: { ink: "素墨", spring: "春", summer: "夏", autumn: "秋", winter: "冬", hue: "從照片" },
+      surfaceChip: { paper: "紙", washi: "和紙", linen: "麻布", plaster: "灰泥牆", cedar: "杉木板" },
+      windowChip: { open: "開闊的天", window: "田字窗", round: "圓窗" },
+      wallTitle: "顏色", wallChip: { plain: "素", springwash: "春", summerwash: "夏", autumnwash: "秋", winterwash: "冬", termwash: TERM.zh },
+      wallName: { springwash: "春", summerwash: "夏", autumnwash: "秋", winterwash: "冬", termwash: TERM.zh },
+      wallNote: "季遇的紙，染上一點季節的顏色。最後一個跟著太陽走，是今天所在的節氣。",
+      photo: "從一張照片取兩色", photoNote: "只在這個瀏覽器裡讀取，不會上傳。", photoBad: "這個檔案打不開成圖片。",
+      winNote: "四格窗是季遇的標誌：三片葉子，一顆卵石。"
     }
   };
   var lang = "en";
@@ -1626,7 +1628,7 @@
     if (k === "hour") return t.hour[hourNow()];
     if (k === "surface" && scene.wall !== "plain") {
       var sw = t.surface[scene.surface], wn = t.wallName[scene.wall];
-      return lang === "zh" ? sw.replace("è½åœ¨", "è½åœ¨" + wn + "è‰²çš„") : sw + " washed with " + wn;
+      return lang === "zh" ? sw.replace("落在", "落在" + wn + "色的") : sw + " washed with " + wn;
     }
     if (KNOB[k]) return t[k][scene[k]];
     return t[k][scene[k]];
@@ -1667,7 +1669,7 @@
   function fillPoem() {
     var n = PLANT[scene.near], f = PLANT[scene.far];
     plantLabel(phrase.near, n, true); plantLabel(phrase.far, f, false);
-    $("latin").textContent = n.latin + (n.id === f.id ? "" : "  Â·  " + f.latin);
+    $("latin").textContent = n.latin + (n.id === f.id ? "" : "  ·  " + f.latin);
     LINES.forEach(function (ks) { ks.forEach(function (k, i) { phrase[k].textContent = i === 0 ? cap(phraseText(k)) : phraseText(k); }); });
   }
 
@@ -1719,7 +1721,7 @@
         var r = radio(slot, pl.id), i = r[0], l = r[1];
         var leaf = el("span", "leaf"); leaf.setAttribute("data-leaf", pl.id);
         var hz = el("span", "hz", pl.zh); hz.lang = "zh-Hant";
-        l.appendChild(leaf); l.appendChild(hz); l.title = pl.en + " Â· " + pl.latin;
+        l.appendChild(leaf); l.appendChild(hz); l.title = pl.en + " · " + pl.latin;
         i.setAttribute("aria-label", pl.en + ", " + pl.zh + ", " + pl.latin);
         i.addEventListener("change", function () { if (i.checked) change(slot, pl.id); });
         i.addEventListener("focus", function () { showSpec(slot, pl); });
@@ -1988,7 +1990,7 @@
     try { localStorage.setItem("komorebi-lang", lang); } catch (e) {}
   });
 
-  /* ---- sitting: the words step back and the shade leans in, as ç•™ç™½ does ---- */
+  /* ---- sitting: the words step back and the shade leans in, as 留白 does ---- */
   var sitting = false, sitTimer = 0;
   function sit() {
     sitting = true; closeTray(); page.classList.add("is-sitting", "just-sat"); root.classList.add("k-sitting"); tgt.sit = 1; wake();
@@ -1999,7 +2001,7 @@
   $("sit").addEventListener("click", function (e) { e.stopPropagation(); sit(); });
   $("sig").addEventListener("click", function () { $("colophon").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" }); });
 
-  /* The wall answers two ways. A tap steps into ç•™ç™½, and the next tap brings
+  /* The wall answers two ways. A tap steps into 留白, and the next tap brings
      the words back (with a tray open, a tap only closes it). A drag sends the
      wind in, the way the finger went, as hard as it went. */
   var press = null;
