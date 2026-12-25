@@ -866,6 +866,42 @@ export default function App() {
   const [editingHabit, setEditingHabit] = useState(null);
   const [showProfile, setShowProfile] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("habitracker_theme") || "day");
+  const dashboardKomorebiFrame = useRef(null);
+  const dashboardWindPointerDown = useRef(false);
+
+  const sendDashboardWindPointer = (type, event) => {
+    const frame = dashboardKomorebiFrame.current;
+    if (!frame?.contentWindow || !frame.contentDocument) return;
+    const rect = frame.getBoundingClientRect();
+    const pointerEvent = new frame.contentWindow.PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      pointerType: "mouse",
+      clientX: event.clientX - rect.left,
+      clientY: event.clientY - rect.top,
+      button: 0,
+      buttons: type === "pointerup" ? 0 : 1,
+    });
+    frame.contentDocument.dispatchEvent(pointerEvent);
+  };
+
+  const startDashboardWind = (event) => {
+    if (dashboardWindPointerDown.current) return;
+    dashboardWindPointerDown.current = true;
+    sendDashboardWindPointer("pointerdown", event);
+  };
+
+  const moveDashboardWind = (event) => {
+    if (!dashboardWindPointerDown.current) return;
+    sendDashboardWindPointer("pointermove", event);
+  };
+
+  const stopDashboardWind = (event) => {
+    if (!dashboardWindPointerDown.current) return;
+    dashboardWindPointerDown.current = false;
+    sendDashboardWindPointer("pointerup", event);
+  };
 
   useEffect(() => {
     localStorage.setItem("habitracker_theme", theme);
@@ -1015,9 +1051,13 @@ export default function App() {
     <div
       className="app-shell"
       data-theme={theme}
+      onPointerEnter={startDashboardWind}
+      onPointerMove={moveDashboardWind}
+      onPointerLeave={stopDashboardWind}
     >
       <div className="dashboard-komorebi" aria-hidden="true">
         <iframe
+          ref={dashboardKomorebiFrame}
           title=""
           tabIndex={-1}
           src="/komorebi.html"
