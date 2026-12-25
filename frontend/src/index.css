@@ -239,71 +239,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .bar > div { width: 100%; border-radius: 8px 8px 0 0; background: var(--accent); }
 .bar-column span { color: var(--muted); font-size: 9px; }
 
-.season-panel {
-  min-height: 240px;
-  overflow: hidden;
-  background: var(--surface);
-}
-.season-scene {
-  position: relative;
-  height: 168px;
-  overflow: hidden;
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
-  background: var(--bg);
-  isolation: isolate;
-}
-.season-scene iframe {
-  position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
-  border: 0;
-  pointer-events: none;
-  opacity: .82;
-  filter: saturate(.72) contrast(.94);
-  transform: scale(1.04);
-  transform-origin: center;
-}
-.season-scene::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(252,250,244,.42), transparent 58%),
-    linear-gradient(0deg, rgba(252,250,244,.58), transparent 62%);
-}
-.season-caption {
-  position: absolute;
-  z-index: 2;
-  left: 14px;
-  bottom: 12px;
-  max-width: calc(100% - 28px);
-  padding: 7px 9px;
-  border: 1px solid rgba(220,213,195,.9);
-  border-radius: 9px;
-  background: rgba(252,250,244,.88);
-  box-shadow: 0 8px 22px rgba(77,71,63,.08);
-  backdrop-filter: blur(8px);
-}
-.season-caption span,
-.season-caption strong {
-  display: block;
-}
-.season-caption span {
-  color: var(--muted);
-  font-size: 8px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.season-caption strong {
-  margin-top: 2px;
-  color: var(--text);
-  font-size: 10px;
-}
-
 .habit-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .habit-card {
   min-height: 220px; border: 1px solid var(--line); border-radius: 16px; padding: 18px;
@@ -476,7 +411,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .profile-mini { grid-template-columns: 36px; justify-content: center; }
   .stats-grid, .analytics-stats { grid-template-columns: repeat(2,1fr); }
   .dashboard-lower { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .season-panel { grid-column: 1 / -1; }
   .achievement-grid { grid-template-columns: repeat(2,1fr); }
   .settings-layout { grid-template-columns: 1fr; }
   .auth-page { grid-template-columns: 1fr 1fr; }
