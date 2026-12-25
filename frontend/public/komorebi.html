@@ -1,0 +1,2095 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Komorebi æœ¨æ¼ã‚Œæ—¥ (Copy)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: the light is the page. A wall fills the window, two trees lay their
+     shadows on it, and one stanza of editable words sits low on the wall, under
+     the leaves. The colophon signs the corner the way a print is signed. */
+  :root {
+    --paper: #F7F3EA;
+    --paper-raised: #FCFAF4;
+    --raised: rgba(252, 250, 244, 0.94);
+    --ink: #2A2722;
+    --ink-soft: #4A463D;
+    --quiet: #948B7A;
+    --hairline: #DCD5C3;
+    --vermilion: #B0684F;
+    --well: #E9E5DC;
+    --bead: #94928C;
+    --track: rgba(42, 39, 34, 0.12);
+    --falloff: rgba(77, 71, 63, 0.13);
+    --spring: #A8BC8F;
+    --summer: #E0BE8C;
+    --autumn: #C8734E;
+    --winter: #6E89A2;
+    --font-zh: "LXGW WenKai TC", "Songti TC", "PingFang TC", "Noto Serif TC", "Microsoft JhengHei", serif;
+    --font-latin: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, "LXGW WenKai TC", "Songti TC", serif;
+    --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+    --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  }
+  /* The page opens in daylight whatever the device prefers. Dark is not an
+     inversion here: it is the same wall under the moon, chosen by the hour
+     (or the Moonlight button), and a scene sent as "moonlit" stays moonlit
+     for whoever opens it. */
+  :root[data-sky="day"] {
+    --paper: #F7F3EA; --paper-raised: #FCFAF4; --raised: rgba(252, 250, 244, 0.94);
+    --ink: #2A2722; --ink-soft: #4A463D; --quiet: #948B7A; --hairline: #DCD5C3;
+    --vermilion: #B0684F; --well: #E9E5DC; --bead: #94928C;
+    --track: rgba(42, 39, 34, 0.12); --falloff: rgba(77, 71, 63, 0.13);
+    color-scheme: light;
+  }
+  :root[data-sky="night"] {
+    --paper: #3A435C; --paper-raised: #434D68; --raised: rgba(67, 77, 104, 0.94);
+    --ink: #F0EBDF; --ink-soft: #D8D3C7; --quiet: #AAB0BF; --hairline: #56607A;
+    --vermilion: #E6A990; --well: #4A546E; --bead: #C0C4CE;
+    --track: rgba(240, 235, 223, 0.2); --falloff: rgba(6, 9, 18, 0.52);
+    color-scheme: dark;
+  }
+
+  html { box-sizing: border-box; height: 100%; }
+  body {
+    height: 100%; margin: 0;
+    background: var(--wall, var(--paper));
+    color: var(--ink);
+    font-family: var(--font-latin);
+    font-size: 17px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+    transition: background-color 1.6s ease, color 0.9s ease;
+  }
+  [lang="zh-Hant"], [lang="ja"] { font-family: var(--font-zh); }
+  .page .latin, .page .links, .page .wordmark-latin, .page .spec i, .page #lang { font-family: var(--font-latin); }
+
+  /* ---------- the wall, and what falls on it ---------- */
+  .wall {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: var(--wall, var(--paper));
+    transition: background-color 1.6s ease;
+  }
+  .grain { position: absolute; inset: 0; background-size: 256px 256px; opacity: 0; transition: opacity 1.2s ease; }
+  .falloff {
+    position: absolute; inset: 0;
+    background: radial-gradient(140% 120% at var(--sun-x, 34%) var(--sun-y, 6%), rgba(0, 0, 0, 0) 36%, var(--falloff) 100%);
+  }
+  .shade { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .shade canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; }
+
+  /* ---------- the page that sits on the wall ---------- */
+  .page {
+    position: relative; height: 100%; box-sizing: border-box;
+    padding-left: var(--gutter-l); padding-right: var(--gutter-r);
+  }
+  .first { min-height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
+  .top, .poem, .colophon, .sit-hint { position: relative; z-index: 1; transition: opacity 1.8s ease; }
+  /* The words still lie under the leaves, but the poem makes no layer of its
+     own, so the tray inside it can stand in front of the light. */
+  .poem { z-index: auto; }
+
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1.1rem; }
+  .plate { margin: 0; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; min-width: 0; }
+  .plate-name { font-size: 1.1rem; letter-spacing: 0.12em; color: var(--ink); }
+  .plate-gloss { font-size: 0.78rem; letter-spacing: 0.06em; color: var(--quiet); font-style: italic; }
+  [lang="zh-Hant"] .plate-gloss { font-style: normal; letter-spacing: 0.1em; }
+  .top-acts { display: flex; gap: 1.1rem; flex: none; }
+
+  button { font: inherit; color: inherit; }
+  .quiet-btn {
+    background: none; border: 0; padding: 0.35rem 0; margin: 0; cursor: pointer;
+    font-size: 0.8rem; letter-spacing: 0.1em; color: var(--quiet);
+    border-bottom: 1px solid var(--hairline);
+    transition: color 0.3s ease, border-color 0.3s ease;
+  }
+  .quiet-btn:hover { color: var(--vermilion); border-bottom-color: var(--vermilion); }
+  :focus-visible { outline: 2px solid var(--vermilion); outline-offset: 3px; border-radius: 4px; }
+
+  .poem { margin-top: auto; padding: 2rem 0 1.1rem; max-width: 37rem; min-width: 0; }
+  .names {
+    margin: 0; font-weight: 400;
+    font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.85rem); line-height: 1.22; letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .names .hz { font-size: 0.74em; letter-spacing: 0.06em; color: var(--ink-soft); margin-left: 0.06em; }
+  [lang="zh-Hant"] .names .hz { font-size: 1em; margin-left: 0; color: var(--ink); letter-spacing: 0.08em; }
+  [lang="zh-Hant"] .names .pn { display: none; }
+  .names .glue { font-size: 0.62em; font-style: italic; color: var(--quiet); letter-spacing: 0.02em; }
+  [lang="zh-Hant"] .names .glue { font-style: normal; font-size: 0.7em; letter-spacing: 0.1em; }
+  .latin { margin: 0.45rem 0 0; font-size: 0.82rem; font-style: italic; color: var(--quiet); letter-spacing: 0.02em; }
+  .lines { margin: 1rem 0 0; font-size: 1.02rem; line-height: 1.95; color: var(--ink-soft); }
+  [lang="zh-Hant"] .lines { letter-spacing: 0.05em; line-height: 2.05; }
+  .lines .line { display: block; }
+  .lines .keep { white-space: nowrap; }
+
+  /* A phrase you can touch: the sentence is the control panel. */
+  .ph {
+    background: none; border: 0; margin: 0; padding: 0; cursor: pointer; text-align: left;
+    border-bottom: 1px dotted var(--quiet); border-radius: 0;
+    transition: color 0.3s ease, border-color 0.3s ease;
+  }
+  .ph:hover { color: var(--vermilion); border-bottom-color: var(--vermilion); }
+  .ph[aria-expanded="true"] { color: var(--vermilion); border-bottom: 1px solid var(--vermilion); }
+  .ph[aria-expanded="true"] .hz { color: var(--vermilion); }
+  .ph:focus-visible { border-radius: 2px; }
+
+  /* The tray is a slip of paper held up in front of the wall: it sits above
+     the light, so a window's bright pane never cuts a box across it. */
+  .tray-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s cubic-bezier(0.3, 0.1, 0.2, 1); }
+  .tray-wrap.open { grid-template-rows: 1fr; }
+  .tray { min-height: 0; overflow: hidden; }
+  .tray-in {
+    position: relative; z-index: 3;
+    margin: 0.8rem 0 0.3rem; padding: 0.85rem 1rem 1rem;
+    background: var(--raised); border: 1px solid var(--hairline); border-radius: 14px;
+    transition: background-color 0.9s ease, border-color 0.9s ease;
+  }
+  .tray-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0 0 0.55rem; }
+  .tray-title { font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--quiet); margin: 0; font-weight: 400; }
+  [lang="zh-Hant"] .tray-title { letter-spacing: 0.2em; font-size: 0.8rem; }
+  .tray-close { font-size: 0.76rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+  /* The bead on its capsule: Jiyu's season track, borrowed as a slider. */
+  .slide { position: relative; padding: 0.1rem 0 0; }
+  .slide .ticks { position: absolute; left: 9px; right: 9px; top: calc(0.1rem + 12px); height: 4px; display: flex; justify-content: space-between; pointer-events: none; }
+  .slide .ticks i { width: 4px; height: 4px; border-radius: 50%; background: var(--quiet); opacity: 0.55; }
+  input.bead { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; position: relative; }
+  input.bead::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--track); }
+  input.bead::-moz-range-track { height: 8px; border-radius: 4px; background: var(--track); }
+  input.bead::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -5px; border-radius: 50%; border: 0; background: var(--bead); transition: background-color 0.3s ease; }
+  input.bead::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--bead); }
+  input.bead:hover::-webkit-slider-thumb, input.bead:active::-webkit-slider-thumb { background: var(--vermilion); }
+  input.bead:hover::-moz-range-thumb { background: var(--vermilion); }
+  input.bead:focus-visible { outline-offset: 2px; border-radius: 8px; }
+  .ends { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--quiet); letter-spacing: 0.04em; margin-top: 0.1rem; }
+  .now { font-size: 0.88rem; color: var(--ink-soft); margin: 0; text-align: right; }
+
+  /* The leaf sheet. */
+  .spec { margin: 0 0 0.6rem; font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft); min-height: 2.9em; }
+  .spec b { font-weight: 500; color: var(--ink); }
+  .spec i { color: var(--quiet); }
+  .spec .note { display: block; color: var(--quiet); font-size: 0.8rem; }
+  .leaves { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 2px 0; }
+  .leaves label { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 4px; cursor: pointer; border-radius: 10px; color: var(--ink-soft); transition: color 0.3s ease, background-color 0.3s ease; }
+  .leaves label:hover { color: var(--vermilion); }
+  .leaves .leaf { width: 36px; height: 36px; background: currentColor; -webkit-mask: var(--leaf) center / contain no-repeat; mask: var(--leaf) center / contain no-repeat; }
+  .leaves .hz { font-size: 0.72rem; letter-spacing: 0.04em; line-height: 1.3; white-space: nowrap; }
+  .leaves input:checked + label { color: var(--vermilion); background: var(--track); }
+  .leaves input:focus-visible + label { outline: 2px solid var(--vermilion); outline-offset: 1px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .chips label { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.28rem 0.78rem; font-size: 0.86rem; border: 1px solid var(--hairline); border-radius: 999px; cursor: pointer; color: var(--ink-soft); transition: color 0.3s ease, border-color 0.3s ease; }
+  .chips label:hover { border-color: var(--quiet); }
+  .chips input:checked + label { border-color: var(--vermilion); color: var(--vermilion); }
+  .chips input:focus-visible + label { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+  /* The four panes of the ç”°, one per season: three leaves and a pebble. */
+  .pane-dot { width: 0.95rem; height: 0.95rem; flex: none; background: var(--c, var(--ink-soft)); border-radius: 46%; }
+  .pane-dot.s-spring { --c: var(--spring); border-radius: 46% 46% 46% 10%; }
+  .pane-dot.s-summer { --c: var(--summer); border-radius: 46% 46% 10% 46%; }
+  .pane-dot.s-autumn { --c: var(--autumn); border-radius: 46% 10% 46% 46%; }
+  .pane-dot.s-winter { --c: var(--winter); }
+  .photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin-top: 0.75rem; }
+  .photo-pick { font-size: 0.86rem; color: var(--ink-soft); border-bottom: 1px solid var(--hairline); cursor: pointer; padding: 0.2rem 0; transition: color 0.3s ease, border-color 0.3s ease; }
+  .photo-pick:hover { color: var(--vermilion); border-bottom-color: var(--vermilion); }
+  #photo:focus-visible + .photo-pick { outline: 2px solid var(--vermilion); outline-offset: 3px; }
+  .wells { display: inline-flex; gap: 4px; }
+  .wells i { width: 1.15rem; height: 1.15rem; border-radius: 30%; background: var(--well); display: block; }
+  .sub { margin-top: 1rem; margin-bottom: 0.5rem; letter-spacing: 0.12em; }
+  .wall-dot { box-shadow: inset 0 0 0 1px var(--hairline); }
+  .small { font-size: 0.76rem; color: var(--quiet); margin: 0.45rem 0 0; line-height: 1.5; }
+
+  .acts { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.9rem; flex-wrap: wrap; }
+  .copy-row { display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; min-width: 0; }
+  .said { font-size: 0.8rem; color: var(--vermilion); min-height: 1em; }
+  .link-out { display: block; width: 100%; box-sizing: border-box; margin-top: 0.5rem; padding: 0.4rem 0.6rem; font: inherit; font-size: 0.8rem; color: var(--ink); background: var(--raised); border: 1px solid var(--hairline); border-radius: 8px; position: relative; z-index: 3; }
+  .sig { display: inline-flex; align-items: center; gap: 0.45rem; background: none; border: 0; padding: 0.2rem 0; cursor: pointer; color: var(--ink-soft); font-size: 0.86rem; letter-spacing: 0.14em; }
+  .sig img, .colophon-head img { display: block; border-radius: 22.5%; }
+  .sig img { width: 1.5rem; height: 1.5rem; }
+  .hint { margin: 0.7rem 0 0; font-size: 0.76rem; color: var(--quiet); letter-spacing: 0.02em; }
+  [lang="zh-Hant"] .hint { letter-spacing: 0.08em; }
+
+  /* ---------- colophon ---------- */
+  .colophon { padding: 3.2rem 0 calc(2.4rem + env(safe-area-inset-bottom, 0px)); max-width: 26rem; }
+  .colophon-head { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.7rem; }
+  .colophon-head img { width: 2.1rem; height: 2.1rem; }
+  .wordmark { font-size: 1.15rem; letter-spacing: 0.16em; }
+  .wordmark-latin { font-size: 0.78rem; letter-spacing: 0.18em; color: var(--quiet); margin-left: 0.45rem; }
+  .tagline { margin: 0 0 0.7rem; font-size: 0.92rem; font-style: italic; color: var(--ink-soft); }
+  [lang="zh-Hant"] .tagline { font-style: normal; letter-spacing: 0.12em; }
+  .colophon p.say { margin: 0 0 0.55rem; font-size: 0.8rem; line-height: 1.7; color: var(--ink-soft); }
+  [lang="zh-Hant"] .colophon p.say { letter-spacing: 0.05em; line-height: 1.9; }
+  .colophon .ph { color: var(--ink); }
+  .colophon .ph:hover { color: var(--vermilion); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0.9rem 0 0; padding: 0; list-style: none; font-size: 0.8rem; letter-spacing: 0.05em; }
+  .links a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid var(--hairline); padding-bottom: 1px; transition: color 0.3s ease, border-color 0.3s ease; }
+  .links a:hover { color: var(--vermilion); border-bottom-color: var(--vermilion); }
+  .made { margin: 0.9rem 0 0; font-size: 0.72rem; color: var(--quiet); letter-spacing: 0.04em; }
+
+  .sit-hint { position: fixed; left: 0; right: 0; bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 0.8rem; color: var(--quiet); letter-spacing: 0.06em; margin: 0; padding: 0 var(--gutter-r) 0 var(--gutter-l); opacity: 0; pointer-events: none; }
+  .is-sitting .top, .is-sitting .poem, .is-sitting .colophon { opacity: 0; pointer-events: none; }
+  /* A sideways drag is wind and an upward one still scrolls; in ç•™ç™½ every drag is wind. */
+  html { touch-action: pan-y pinch-zoom; }
+  html.k-sitting, html.k-sitting body { touch-action: pinch-zoom; }
+  .is-sitting.just-sat .sit-hint { opacity: 1; }
+
+  /* A wide window has room to sign the print in its own corner. */
+  @media (min-width: 900px) and (min-height: 560px) {
+    .colophon { position: absolute; right: var(--gutter-r); bottom: 0; width: min(21rem, 30vw); padding: 0 1.4rem 1.5rem 0; text-align: left; }
+    .sig { display: none; }
+    .page { padding-left: max(2.2rem, env(safe-area-inset-left, 0px)); padding-right: max(2.2rem, env(safe-area-inset-right, 0px)); }
+    .top { padding-top: 1.5rem; }
+    .poem { padding-bottom: 1.5rem; max-width: min(37rem, calc(100% - 24rem)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body, .wall, .grain, .tray-wrap, .top, .poem, .colophon, .sit-hint, .tray-in { transition: none; }
+  }
+</style>
+
+<div class="wall" aria-hidden="true"><div class="grain" id="grain"></div><div class="falloff"></div></div>
+<div class="shade" id="shade" aria-hidden="true"></div>
+
+<div class="page" id="page" lang="en">
+  <div class="first">
+    <header class="top">
+      <p class="plate"><span class="plate-name">HABITRACKER</span><span class="plate-gloss" data-t="gloss">komorebi, sunlight through leaves</span></p>
+      <div class="top-acts">
+        <button type="button" class="quiet-btn" id="sit" data-t="sit">Sit a while</button>
+        <button type="button" class="quiet-btn" id="sky" aria-pressed="false">Moonlight</button>
+        <button type="button" class="quiet-btn" id="lang" hidden aria-hidden="true">English</button>
+      </div>
+    </header>
+
+    <main class="poem" id="poem">
+      <h1 class="names" id="names"></h1>
+      <p class="latin" id="latin"></p>
+      <p class="lines" id="lines"></p>
+
+      <div class="tray-wrap" id="trayWrap">
+        <div class="tray" id="tray">
+          <div class="tray-in">
+            <div class="tray-head">
+              <h2 class="tray-title" id="trayTitle"></h2>
+              <button type="button" class="quiet-btn tray-close" id="trayClose" data-t="close">Done</button>
+            </div>
+            <div id="trayBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acts">
+        <div class="copy-row">
+          <button type="button" class="quiet-btn" id="copy" data-t="copy">Copy link to this scene</button>
+          <span class="said" id="said" role="status" aria-live="polite"></span>
+        </div>
+        <button type="button" class="sig" id="sig" aria-label="HABITRACKER">
+          <img class="mark" alt="" width="24" height="24"><span>H</span>
+        </button>
+      </div>
+      <input class="link-out" id="linkOut" type="text" readonly hidden aria-label="Link to this scene">
+      <p class="hint" data-t="hint">Touch a word to change it. Tap the wall to sit a while; drag across it to send the wind in.</p>
+    </main>
+  </div>
+
+  <footer class="colophon" id="colophon">
+    <p class="colophon-head">
+      <img class="mark" alt="" width="34" height="34">
+      <span><span class="wordmark">HABITRACKER</span><span class="wordmark-latin">Daily habits</span></span>
+    </p>
+    <p class="tagline" data-t="tagline">Enough days make a season.</p>
+    <p class="say" id="sayToday"></p>
+    <p class="say" data-t="say2">HABITRACKER keeps each day as a small record of consistency. No streak pressure, only steady progress.</p>
+    <ul class="links">
+      <li><a id="lnSite" href="/" rel="noopener">HABITRACKER</a></li>
+      <li><a href="/" rel="noopener">Daily habits</a></li>
+    </ul>
+  </footer>
+  <p class="sit-hint" id="sitHint" data-t="sitHint" aria-hidden="true">Drag for wind. Tap to bring the words back.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var D = document, root = D.documentElement, PI = Math.PI, TAU = PI * 2;
+  var MARK = "data:image/png;base64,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";
+  /* Set this to the page's public address once it has one (the claude.ai
+     artifact link, or its home on meetjiyu.app) and copied links point there.
+     Left empty, the page copies whatever address it can see. */
+  var SHARE_BASE = "https://claude.ai/artifact/UzMbTbydb9DycqTx97Du6P";
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function prng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function wrapA(t) { return Math.atan2(Math.sin(t), Math.cos(t)); }
+
+  /* ======================= the plants =======================
+     The thirteen are Jiyu's own (KomorebiTree.all): leaf, arrangement and
+     habit, value for value. The last four are this page's guests. */
+  var PLANTS = [
+    { id: "maple", en: "Japanese maple", zh: "é›žçˆªæ§­", latin: "Acer palmatum",
+      note: ["Seven-pointed leaves in opposite pairs, on level tiers.", "ä¸ƒè£‚çš„æŽŒç‹€è‘‰å…©å…©å°ç”Ÿï¼Œä¸€å±¤ä¸€å±¤å¹³å¹³å±•é–‹ã€‚"],
+      leaf: "palmate", size: [15, 22], aspect: [0.9, 1], stem: [9, 14], arr: "opposite", spacing: 26, droop: [0.1, 0.3], spread: 0.95, child: [0.6, 0.8], depth: 5, weep: 0 },
+    { id: "ginkgo", en: "Ginkgo", zh: "éŠ€æ", latin: "Ginkgo biloba",
+      note: ["Notched fans, crowded three to five on short spurs.", "æœ‰ç¼ºåˆ»çš„æ‰‡è‘‰ï¼Œä¸‰äº”ç‰‡ä¸€ç°‡æ“ åœ¨çŸ­æžä¸Šã€‚"],
+      leaf: "fan", size: [11, 16], aspect: [1, 1], stem: [8, 13], arr: "spur", spacing: 30, droop: [0.2, 0.45], spread: 0.5, child: [0.62, 0.82], depth: 4, weep: 0 },
+    { id: "willow", en: "Weeping willow", zh: "åž‚æŸ³", latin: "Salix babylonica",
+      note: ["Narrow blades on long shoots that hang straight down.", "ç´°é•·çš„è‘‰ï¼Œé•·åœ¨å¾€ä¸‹åž‚çš„é•·æžä¸Šã€‚"],
+      leaf: "lance", size: [16, 22], aspect: [0.16, 0.2], stem: [1.5, 3], arr: "alternate", spacing: 9, droop: [0.05, 0.15], spread: 0.7, child: [0.8, 0.98], depth: 4, weep: 0.6 },
+    { id: "camphor", en: "Camphor", zh: "æ¨Ÿæ¨¹", latin: "Cinnamomum camphora",
+      note: ["Glossy ovals, one after another, in a dense round crown.", "æ²¹äº®çš„åµå½¢è‘‰äº’ç”Ÿï¼Œæ¨¹å† åˆå¯†åˆåœ“ã€‚"],
+      leaf: "ovate", size: [13, 18], aspect: [0.42, 0.5], stem: [4, 7], arr: "alternate", spacing: 13, droop: [0.15, 0.35], spread: 0.65, child: [0.6, 0.8], depth: 5, weep: 0 },
+    { id: "banyan", en: "Chinese banyan", zh: "æ¦•æ¨¹", latin: "Ficus microcarpa",
+      note: ["Small crowded ovals on a wide, heavy crown.", "å°å°çš„åµå½¢è‘‰æ“ å¾—å¾ˆå¯†ï¼Œæ¨¹å† å¯¬è€Œæ²‰ã€‚"],
+      leaf: "ovate", size: [8, 11], aspect: [0.45, 0.55], stem: [2, 4], arr: "alternate", spacing: 8, droop: [0.1, 0.3], spread: 0.6, child: [0.62, 0.8], depth: 5, weep: 0.08 },
+    { id: "katsura", en: "Katsura", zh: "é€£é¦™æ¨¹", latin: "Cercidiphyllum japonicum",
+      note: ["Small round hearts in pairs, fine and airy.", "å°å°çš„åœ“å¿ƒå½¢è‘‰æˆå°ç”Ÿï¼Œç–ç–æœ—æœ—ã€‚"],
+      leaf: "heartRound", size: [8, 11], aspect: [0.95, 1.05], stem: [6, 10], arr: "opposite", spacing: 18, droop: [0.2, 0.45], spread: 0.75, child: [0.6, 0.82], depth: 5, weep: 0.05 },
+    { id: "bauhinia", en: "Hong Kong orchid tree", zh: "æ´‹ç´«èŠ", latin: "Bauhinia Ã— blakeana",
+      note: ["Two-lobed leaves like a hoofprint, on spreading limbs.", "è‘‰å­è£‚æˆå…©ç“£ï¼Œåƒä¸€æžšè¹„å°ï¼Œæžæ¢å‘å¤–ä¼¸å±•ã€‚"],
+      leaf: "bilobed", size: [14, 19], aspect: [1.05, 1.15], stem: [7, 11], arr: "alternate", spacing: 22, droop: [0.25, 0.5], spread: 0.85, child: [0.6, 0.8], depth: 4, weep: 0.12 },
+    { id: "oak", en: "Oak", zh: "æ«Ÿ", latin: "Quercus",
+      note: ["Round-lobed leaves gathered at the twig ends.", "åœ“è£‚çš„è‘‰ï¼Œèšåœ¨æžæ¢¢ã€‚"],
+      leaf: "lobed", size: [15, 21], aspect: [0.45, 0.55], stem: [2, 4], arr: "tips", spacing: 14, droop: [0.1, 0.3], spread: 0.8, child: [0.58, 0.78], depth: 5, weep: 0 },
+    { id: "chestnut", en: "Horse chestnut", zh: "ä¸ƒè‘‰æ¨¹", latin: "Aesculus",
+      note: ["Seven leaflets from one point, like an open hand.", "ä¸ƒç‰‡å°è‘‰å¾žä¸€é»žå±•é–‹ï¼Œåƒå¼µé–‹çš„æ‰‹ã€‚"],
+      leaf: "palmateCompound", size: [17, 23], aspect: [0.28, 0.32], stem: [12, 18], arr: "opposite", spacing: 34, droop: [0.25, 0.5], spread: 0.7, child: [0.6, 0.78], depth: 4, weep: 0.1 },
+    { id: "rowan", en: "Rowan", zh: "èŠ±æ¥¸", latin: "Sorbus",
+      note: ["Feathered leaves of eleven to fifteen leaflets, on an open crown.", "ç¾½ç‹€è¤‡è‘‰ï¼Œåä¸€åˆ°åäº”ç‰‡å°è‘‰ï¼Œæ¨¹å½¢é–‹æœ—ã€‚"],
+      leaf: "pinnate", size: [18, 24], aspect: [0.17, 0.2], stem: [4, 7], arr: "alternate", spacing: 30, droop: [0.3, 0.55], spread: 0.65, child: [0.6, 0.8], depth: 4, weep: 0.15 },
+    { id: "flame", en: "Flame tree", zh: "é³³å‡°æœ¨", latin: "Delonix regia",
+      note: ["Twice-feathered leaves under a wide umbrella.", "äºŒå›žç¾½ç‹€çš„ç´°è‘‰ï¼Œæ’æˆä¸€æŠŠå¯¬å‚˜ã€‚"],
+      leaf: "bipinnate", size: [20, 28], aspect: [0.2, 0.24], stem: [4, 7], arr: "alternate", spacing: 26, droop: [0.35, 0.6], spread: 1.1, child: [0.62, 0.84], depth: 4, weep: -0.05 },
+    { id: "bamboo", en: "Bamboo", zh: "ç«¹", latin: "Phyllostachys",
+      note: ["Narrow blades in fans of four to six, at arching tips.", "çª„é•·çš„è‘‰å››åˆ°å…­ç‰‡æˆæ‰‡ï¼Œé•·åœ¨å½Žåž‚çš„æžæ¢¢ã€‚"],
+      leaf: "blade", size: [18, 26], aspect: [0.12, 0.15], stem: [2, 4], arr: "tips", spacing: 16, droop: [0.3, 0.55], spread: 0.55, child: [0.7, 0.9], depth: 4, weep: 0.3 },
+    { id: "coconut", en: "Coconut palm", zh: "æ¤°å­", latin: "Cocos nucifera",
+      note: ["A dozen arching fronds from one crown, on a single trunk.", "åå¹¾ç‰‡ç¾½è‘‰ï¼Œå¾žæ¨¹é ‚ä¸€åœˆæ’é–‹ã€‚"],
+      leaf: "frond", size: [80, 104], droop: [0.25, 0.5], depth: 0, weep: 0,
+      crown: { mode: "frond", count: [12, 15], pairs: 30, reach: 0.25, half: 2.2, side: 1, sag: [0.25, 0.5], midrib: 2.4, flutter: 0.04, rate: 2.6, trunk: true } },
+    { id: "wisteria", en: "Wisteria", zh: "ç´«è—¤", latin: "Wisteria sinensis",
+      note: ["Feathered leaves on twining vines, and flowers hanging in long clusters.", "ç¾½ç‹€è‘‰é•·åœ¨çºç¹žçš„è—¤ä¸Šï¼ŒèŠ±ä¸€ä¸²ä¸²åž‚ä¸‹ä¾†ã€‚"],
+      leaf: "wisteria", size: [16, 22], aspect: [1, 1], stem: [3, 5], arr: "alternate", spacing: 30, droop: [0.35, 0.6], spread: 0.85, child: [0.7, 0.92], depth: 4, weep: 0.28,
+      hang: { kind: "raceme", size: [19, 30], gap: 30, chance: 0.72 } },
+    { id: "ivy", en: "Ivy", zh: "å¸¸æ˜¥è—¤", latin: "Hedera helix",
+      note: ["Three- to five-lobed leaves, one after another along trailing stems.", "ä¸‰åˆ°äº”è£‚çš„è‘‰ï¼Œæ²¿è‘—åž‚ä¸‹çš„èŽ–äº’ç”Ÿã€‚"],
+      leaf: "ivy", size: [9, 13], aspect: [0.9, 1.05], stem: [5, 9], arr: "alternate", spacing: 15, droop: [0.2, 0.5], spread: 0.55, child: [0.75, 0.98], depth: 4, weep: 0.78 },
+    { id: "fern", en: "Boston fern", zh: "æ³¢å£«é “è•¨", latin: "Nephrolepis exaltata",
+      note: ["Sword-shaped fronds arching out of a hanging basket.", "åŠå½¢çš„ç¾½è‘‰ï¼Œå¾žåŠç›†è£¡å‘å¤–å½Žåž‚ã€‚"],
+      leaf: "frond", size: [50, 74], droop: [0.2, 0.9], depth: 0, weep: 0,
+      crown: { mode: "frond", count: [18, 23], pairs: 22, reach: 0.15, half: 2.5, side: 1.3, sag: [0.2, 0.5], midrib: 1.5, flutter: 0.05, rate: 2.2, basket: true } },
+    { id: "monstera", en: "Monstera", zh: "é¾œèƒŒèŠ‹", latin: "Monstera deliciosa",
+      note: ["Broad split leaves with holes, on long stalks from a pot by the window.", "å¯¬å¤§çš„è£‚è‘‰å¸¶è‘—å­”æ´žï¼Œé•·æŸ„å¾žçª—é‚Šçš„ç›†è£¡ä¼¸å‡ºä¾†ã€‚"],
+      leaf: "monstera", size: [100, 160], droop: [0.2, 0.6], depth: 0, weep: 0,
+      crown: { mode: "blade", count: [6, 8], blade: [50, 68], midrib: 3.2, floor: true } }
+  ];
+  var PLANT = {};
+  PLANTS.forEach(function (p, i) { PLANT[p.id] = p; p.index = i; });
+  var LOWER = { camphor: 1, ginkgo: 1, katsura: 1, oak: 1, rowan: 1, bamboo: 1, wisteria: 1, ivy: 1, monstera: 1, willow: 1, chestnut: 1, flame: 1, coconut: 1 };
+  function enLow(p) { return LOWER[p.id] ? p.en.charAt(0).toLowerCase() + p.en.slice(1) : p.en; }
+
+  /* ---- leaf silhouettes, in unit space (KomorebiLeafShape, and four more) ---- */
+  var BASE = { palmate: 0.35, fan: 0.7, lance: 1.15, blade: 1.15, ovate: 1, lobed: 1, heartRound: 0.78, bilobed: 0.85,
+               palmateCompound: 0.95, pinnate: 1.5, bipinnate: 1.55, wisteria: 1.5, ivy: 0.28, monstera: 0.4 };
+  var EVEN = { palmateCompound: 1, pinnate: 1, bipinnate: 1, palmate: 1, fan: 1, wisteria: 1, monstera: 1 };
+  function polar(c, n, f) {
+    c.beginPath();
+    for (var k = 0; k <= n; k++) { var p = f(k / n * TAU); if (k) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }
+    c.closePath(); c.fill();
+  }
+  function leaflet(c, x, y, rot, l, w) {
+    var co = Math.cos(rot), si = Math.sin(rot);
+    function X(px, py) { return x + px * co - py * si; }
+    function Y(px, py) { return y + px * si + py * co; }
+    c.beginPath(); c.moveTo(x, y);
+    c.bezierCurveTo(X(l * 0.2, -w * 1.3), Y(l * 0.2, -w * 1.3), X(l * 1.2, -w * 1.1), Y(l * 1.2, -w * 1.1), X(l * 2, 0), Y(l * 2, 0));
+    c.bezierCurveTo(X(l * 1.2, w * 1.1), Y(l * 1.2, w * 1.1), X(l * 0.2, w * 1.3), Y(l * 0.2, w * 1.3), x, y);
+    c.fill();
+  }
+  var SHAPES = {
+    palmate: function (c) {
+      var lobes = [[0, 1], [0.78, 0.9], [-0.78, 0.9], [1.55, 0.72], [-1.55, 0.72], [2.3, 0.42], [-2.3, 0.42]];
+      polar(c, 64, function (t) {
+        var r = 0.2;
+        for (var i = 0; i < 7; i++) r = Math.max(r, lobes[i][1] * Math.pow(Math.max(0, Math.cos(wrapA(t - lobes[i][0]) * 3.4)), 2.2));
+        return [Math.cos(t) * r, Math.sin(t) * r];
+      });
+    },
+    fan: function (c) {
+      var bx = -0.7, radius = 1.3, span = 0.85, gap = 0.06, k, a;
+      c.beginPath(); c.moveTo(bx, 0);
+      for (k = 0; k <= 12; k++) { a = -span + (span - gap) * k / 12; c.lineTo(bx + Math.cos(a) * radius, Math.sin(a) * radius); }
+      c.lineTo(bx + radius * 0.82, 0);
+      for (k = 0; k <= 12; k++) { a = gap + (span - gap) * k / 12; c.lineTo(bx + Math.cos(a) * radius, Math.sin(a) * radius); }
+      c.closePath(); c.fill();
+    },
+    lance: function (c) {
+      var l = 1.15, w = 1.6;
+      c.beginPath(); c.moveTo(-l, 0); c.quadraticCurveTo(-l * 0.15, -w, l, 0); c.quadraticCurveTo(-l * 0.15, w, -l, 0); c.fill();
+    },
+    ovate: function (c) {
+      c.beginPath(); c.moveTo(-1, 0);
+      c.bezierCurveTo(-0.6, -1.55, 0.3, -1.25, 0.75, -0.26);
+      c.quadraticCurveTo(0.95, -0.05, 1.15, 0);
+      c.quadraticCurveTo(0.95, 0.05, 0.75, 0.26);
+      c.bezierCurveTo(0.3, 1.25, -0.6, 1.55, -1, 0);
+      c.fill();
+    },
+    heartRound: function (c) {
+      polar(c, 32, function (t) {
+        var d = Math.abs(wrapA(t - PI)), r = d < 0.35 ? 0.78 + 0.22 * (d / 0.35) : 1;
+        return [Math.cos(t) * r, Math.sin(t) * r];
+      });
+    },
+    bilobed: function (c) {
+      polar(c, 48, function (t) {
+        var d = Math.abs(wrapA(t)), notch = d < 0.45 ? 0.5 + 0.5 * Math.pow(d / 0.45, 1.4) : 1;
+        var base = Math.abs(wrapA(t - PI)) < 0.3 ? 0.85 : 1;
+        return [Math.cos(t) * notch * base, Math.sin(t) * notch * base];
+      });
+    },
+    lobed: function (c) {
+      polar(c, 48, function (t) {
+        var lobe = 0.78 + 0.22 * Math.cos(9 * t);
+        return [Math.cos(t) * (0.92 + 0.08 * lobe), Math.sin(t) * 1.5 * lobe];
+      });
+    },
+    palmateCompound: function (c) {
+      for (var k = 0; k < 7; k++) { var f = k / 6 - 0.5, length = 0.95 - Math.abs(f) * 0.75; leaflet(c, -0.95, 0, f * 2 * 1.25, length * 0.55, 0.315); }
+    },
+    pinnate: function (c) {
+      var l = 1.5, ll = 0.24, lw = 0.185 * 1.25;
+      for (var k = 0; k < 6; k++) { var x = -l * 0.82 + (k / 5.6) * l * 1.55; leaflet(c, x, 0, -1.15, ll, lw); leaflet(c, x, 0, 1.15, ll, lw); }
+      leaflet(c, l * 0.72, 0, 0, ll * 0.95, lw);
+      c.fillRect(-l, -0.03, l * 1.75, 0.06);
+    },
+    bipinnate: function (c) {
+      var l = 1.55;
+      for (var k = 0; k < 7; k++) {
+        var f = k / 7, x = -l * 0.85 + f * l * 1.7, len = 0.62 * (1 - f * 0.5);
+        for (var s = -1; s <= 1; s += 2) {
+          var co = Math.cos(s * 1.15), si = Math.sin(s * 1.15);
+          c.beginPath(); c.moveTo(x, 0);
+          c.quadraticCurveTo(x + len * 0.5 * co + 0.09 * si, len * 0.5 * si - 0.09 * co, x + len * co, len * si);
+          c.quadraticCurveTo(x + len * 0.5 * co - 0.09 * si, len * 0.5 * si + 0.09 * co, x, 0);
+          c.fill();
+        }
+      }
+      c.fillRect(-l, -0.025, l * 1.75, 0.05);
+    },
+    /* Wisteria: eleven broad leaflets, paired along the stalk and one at the end. */
+    wisteria: function (c) {
+      var l = 1.5, ll = 0.31, lw = 0.25;
+      for (var k = 0; k < 5; k++) { var x = -l * 0.8 + (k / 4.6) * l * 1.42; leaflet(c, x, 0, -1.05, ll, lw); leaflet(c, x, 0, 1.05, ll, lw); }
+      leaflet(c, l * 0.62, 0, 0, ll * 1.05, lw);
+      c.fillRect(-l, -0.03, l * 1.65, 0.06);
+    },
+    /* Ivy: three strong lobes and two small ones, with a heart at the stalk. */
+    ivy: function (c) {
+      var lobes = [[0, 1], [1.0, 0.86], [-1.0, 0.86], [2.05, 0.62], [-2.05, 0.62]];
+      polar(c, 72, function (t) {
+        var r = 0.46;
+        for (var i = 0; i < 5; i++) r = Math.max(r, lobes[i][1] * Math.pow(Math.max(0, Math.cos(wrapA(t - lobes[i][0]) * 1.55)), 1.5));
+        var d = Math.abs(wrapA(t - PI)); if (d < 0.5) r *= 0.62 + 0.38 * (d / 0.5);
+        return [Math.cos(t) * r, Math.sin(t) * r * 0.95];
+      });
+    },
+    /* Monstera: a broad heart, slit from the edge toward the midrib, with a
+       few holes beside it. The slits are cut out of the filled outline. */
+    monstera: function (c) {
+      polar(c, 72, function (t) {
+        var a = Math.abs(wrapA(t)), r = 1, w = 0.8 + 0.2 * (1 - Math.cos(t)) / 2;
+        if (a < 0.45) r *= 1 + 0.14 * Math.pow(1 - a / 0.45, 1.5);
+        var d = PI - a; if (d < 0.5) r *= 0.42 + 0.58 * Math.pow(d / 0.5, 0.7);
+        return [Math.cos(t) * r, Math.sin(t) * r * w];
+      });
+      var op = c.globalCompositeOperation;
+      c.globalCompositeOperation = "destination-out";
+      var ang = [0.68, 1.12, 1.56, 2.02];
+      for (var s = -1; s <= 1; s += 2) {
+        for (var i = 0; i < 4; i++) {
+          var ix = Math.cos(ang[i] + 0.3) * 0.46, iy = s * Math.sin(ang[i] + 0.3) * 0.4;
+          c.beginPath(); c.moveTo(ix, iy);
+          c.lineTo(Math.cos(ang[i] - 0.05) * 1.5, s * Math.sin(ang[i] - 0.05) * 1.5);
+          c.lineTo(Math.cos(ang[i] + 0.045) * 1.5, s * Math.sin(ang[i] + 0.045) * 1.5);
+          c.closePath(); c.fill();
+          c.beginPath(); c.arc(ix, iy, 0.045, 0, TAU); c.fill();
+        }
+        for (var h = 0; h < 3; h++) {
+          c.beginPath(); c.ellipse(0.42 - h * 0.3, s * 0.15, 0.07, 0.032, s * 0.7, 0, TAU); c.fill();
+        }
+      }
+      c.globalCompositeOperation = op;
+    },
+    /* A wisteria raceme: florets crowding a hanging stalk, tapering to the tip. */
+    raceme: function (c) {
+      var r = prng(77);
+      c.fillRect(0, -0.018, 1.95, 0.036);
+      for (var i = 0; i < 38; i++) {
+        var f = i / 37, x = 0.14 + f * 1.86, w = 0.36 * (1 - f * 0.86) + 0.02, y = (r() * 2 - 1) * w, rad = 0.11 * (1 - f * 0.55) + 0.028;
+        c.beginPath(); c.ellipse(x, y, rad * 1.2, rad, 0, 0, TAU); c.fill();
+      }
+    },
+    /* One leaflet of a frond, from its base. */
+    pinna: function (c) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(0.5, -1, 1, 0); c.quadraticCurveTo(0.5, 1, 0, 0); c.fill(); },
+    basket: function (c) { c.beginPath(); c.moveTo(-1, -0.12); c.lineTo(1, -0.12); c.quadraticCurveTo(0.95, 0.85, 0, 0.9); c.quadraticCurveTo(-0.95, 0.85, -1, -0.12); c.fill(); },
+    spot: function (c) {
+      var g = c.createRadialGradient(0, 0, 0.55, 0, 0, 1);
+      g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      var keep = c.fillStyle; c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.fillStyle = keep;
+    },
+    dot: function (c) { c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); }
+  };
+  SHAPES.blade = SHAPES.lance;
+
+  function stemOf(pl) { return pl.stem ? (pl.stem[0] + pl.stem[1]) / (pl.size[0] + pl.size[1]) : 0; }
+  function leafDrawer(kind, stemU) {
+    return function (c) {
+      SHAPES[kind](c);
+      if (stemU > 0) c.fillRect(-(BASE[kind] + stemU), -0.036, stemU + 0.08, 0.072);
+    };
+  }
+
+  /* Where a silhouette has ink, measured once: sprites are cut tight to it. */
+  var scratch = D.createElement("canvas"); scratch.width = scratch.height = 288;
+  var sctx = scratch.getContext("2d", { willReadFrequently: true });
+  var BOXES = {};
+  function measure(key, draw) {
+    if (BOXES[key]) return BOXES[key];
+    var N = 288, S = 44, c = 144;
+    sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = "source-over"; sctx.clearRect(0, 0, N, N);
+    sctx.setTransform(S, 0, 0, S, c, c); sctx.fillStyle = "#fff"; draw(sctx);
+    var d = sctx.getImageData(0, 0, N, N).data, x0 = N, y0 = N, x1 = -1, y1 = -1;
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      if (d[(y * N + x) * 4 + 3] > 6) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) { x0 = y0 = c - 1; x1 = y1 = c + 1; }
+    return (BOXES[key] = [(x0 - 1 - c) / S, (y0 - 1 - c) / S, (x1 + 2 - c) / S, (y1 + 2 - c) / S]);
+  }
+
+  /* ======================= growing a canopy =======================
+     KomorebiCanopy's order, kept: the skeleton alone, fitted to its box, then
+     leaves placed on the fitted limbs at the profile's spacing. Limbs are
+     quadratic curves; everything attaches to the curve's point and tangent. */
+  function poseLimbs(st, time, amp, wind) {
+    var n = st.n, C = st.curves, lp = st.lp, la = st.la, lang = st.lang, llen = st.llen, lbow = st.lbow, lph = st.lph, ld = st.ld;
+    var weep = st.weep, wa, wv;
+    if (wind) { wa = st.wa || (st.wa = new Float32Array(n)); wv = st.wv || (st.wv = new Float32Array(n)); }
+    for (var i = 0; i < n; i++) {
+      var p = lp[i], sx, sy, base;
+      if (p >= 0) {
+        var q = p * 6, t = la[i], u = 1 - t;
+        sx = u * u * C[q] + 2 * u * t * C[q + 2] + t * t * C[q + 4];
+        sy = u * u * C[q + 1] + 2 * u * t * C[q + 3] + t * t * C[q + 5];
+        base = Math.atan2(2 * u * (C[q + 3] - C[q + 1]) + 2 * t * (C[q + 5] - C[q + 3]), 2 * u * (C[q + 2] - C[q]) + 2 * t * (C[q + 4] - C[q + 2]));
+      } else { sx = st.ox; sy = st.oy; base = st.baseAngle; }
+      var a = base + lang[i], d = ld[i], ph = lph[i];
+      /* Gravity is a + kÂ·cos(a): continuous, so nothing flips as a limb sways
+         across vertical. */
+      if (d > 0 && weep !== 0) a += weep * Math.cos(a);
+      if (amp > 0) {
+        var reach = 0.35 + d * 0.55;
+        a += amp * reach * (0.016 * Math.sin(time * 0.55 + ph) + 0.009 * Math.sin(time * 1.5 + ph * 2.1) + 0.005 * Math.sin(time * 3.7 + ph * 0.6));
+      }
+      if (wind) {
+        /* the air across the middle of the limb; parents carry their children */
+        var mid = llen[i] * 0.55;
+        a += spring(wa, wv, i, across(sx + Math.cos(a) * mid, sy + Math.sin(a) * mid, a) * (0.35 + d * 0.55) * 0.05, 30, 3.8);
+      }
+      var len = llen[i], co = Math.cos(a), si = Math.sin(a), ex = sx + co * len, ey = sy + si * len, bow = lbow[i], k = i * 6;
+      C[k] = sx; C[k + 1] = sy; C[k + 2] = (sx + ex) / 2 - si * bow; C[k + 3] = (sy + ey) / 2 + co * bow; C[k + 4] = ex; C[k + 5] = ey;
+    }
+  }
+
+  function specFor(layer, pl, W, H) {
+    var wide = W / H >= 1, near = layer === "near";
+    if (pl.crown && pl.crown.floor) {
+      return near ? { floor: true, cx: W * (wide ? 0.84 : 0.8), cy: H + 34, fan: -PI / 2 - 0.22, leafScale: 1, salt: 12, width: 5 }
+                  : { floor: true, cx: W * (wide ? 0.16 : 0.16), cy: H + 40, fan: -PI / 2 + 0.26, leafScale: 1.45, salt: 11, width: 8 };
+    }
+    if (near) {
+      return wide ? { x: W + 10, y: -30, baseAngle: 2.58, length: 290, width: 7, leafScale: 1, salt: 12, box: [0.3 * W, -0.02 * H, 1.05 * W, 0.86 * H] }
+                  : { x: W - 10, y: -20, baseAngle: 2.4, length: 270, width: 6, leafScale: 1, salt: 12, box: [0.06 * W, 0.02 * H, 1.06 * W, 0.56 * H] };
+    }
+    return wide ? { x: -40, y: -40, baseAngle: 0.66, length: 350, width: 11, leafScale: 1.8, salt: 11, box: [-0.08 * W, -0.06 * H, 0.64 * W, 0.98 * H] }
+                : { x: -40, y: -30, baseAngle: 0.95, length: 340, width: 11, leafScale: 1.8, salt: 11, box: [-0.14 * W, -0.04 * H, 0.84 * W, 0.74 * H] };
+  }
+
+  function typed(limbs) {
+    var n = limbs.length, st = {
+      n: n, lp: new Int16Array(n), la: new Float32Array(n), lang: new Float32Array(n), llen: new Float32Array(n),
+      lw: new Float32Array(n), lbow: new Float32Array(n), lph: new Float32Array(n), ld: new Uint8Array(n), curves: new Float32Array(n * 6)
+    };
+    for (var i = 0; i < n; i++) {
+      var l = limbs[i];
+      st.lp[i] = l.parent; st.la[i] = l.att; st.lang[i] = l.angle; st.llen[i] = l.length; st.lw[i] = l.width; st.lbow[i] = l.bow; st.lph[i] = l.phase; st.ld[i] = l.depth;
+    }
+    return st;
+  }
+  /* The trunk runs back out of the frame, however the fit moved its root. */
+  function stub(st, W, H) {
+    var x = st.ox, y = st.oy, a = st.baseAngle + PI, guard = 0;
+    while (x > -220 && x < W + 220 && y > -220 && y < H + 220 && guard++ < 60) { x += Math.cos(a) * 30; y += Math.sin(a) * 30; }
+    st.stub = [x, y];
+  }
+  function bucketLimbs(st) {
+    var by = {}, MIN_TWIG = 1.5;
+    for (var i = 0; i < st.n; i++) { var w = Math.round(Math.max(st.lw[i], MIN_TWIG) * 2) / 2; (by[w] || (by[w] = [])).push(i); }
+    st.buckets = Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).map(function (w) { return { w: w, ids: by[w] }; });
+  }
+
+  function grow(pl, layer, W, H) {
+    var spec = specFor(layer, pl, W, H);
+    var seed = (pl.index + 1) * 7919 + spec.salt * 104729 + (pl.seed || 0);
+    if (pl.crown) return growCrown(pl, spec, seed, W, H);
+    var r = prng(seed);
+    function between(lo, hi) { return lo + (hi - lo) * r(); }
+    var maxDepth = pl.depth, limbs = [];
+    (function g(parent, att, angle, length, width, depth) {
+      var index = limbs.length;
+      limbs.push({ parent: parent, att: att, angle: angle, length: length, width: width, bow: between(-0.22, 0.22) * length, phase: r() * TAU, depth: depth });
+      if (depth >= maxDepth) return;
+      var n = depth < 2 ? (r() < 0.6 ? 3 : 2) : (r() < 0.75 ? 2 : 1);
+      for (var c = 0; c < n; c++) {
+        var ca = between(0.4, 0.95), cg = between(-pl.spread, pl.spread), cl = length * between(pl.child[0], pl.child[1]);
+        g(index, ca, cg, cl, width * 0.62, depth + 1);
+      }
+    })(-1, 0, 0, spec.length, spec.width, 0);
+
+    var st = typed(limbs);
+    st.plant = pl; st.weep = pl.weep; st.ox = spec.x; st.oy = spec.y; st.baseAngle = spec.baseAngle; st.leafScale = spec.leafScale;
+
+    /* Fit the still skeleton's outer limbs to the box: one uniform scale and
+       a shift, by the 3rdâ€“97th percentile so a stray twig cannot decide it. */
+    poseLimbs(st, 0, 0, null);
+    var xs = [], ys = [], i, C = st.curves;
+    for (i = 0; i < st.n; i++) {
+      if (st.ld[i] < Math.max(1, maxDepth - 2)) continue;
+      var q = i * 6;
+      xs.push(0.25 * C[q] + 0.5 * C[q + 2] + 0.25 * C[q + 4], C[q + 4]);
+      ys.push(0.25 * C[q + 1] + 0.5 * C[q + 3] + 0.25 * C[q + 5], C[q + 5]);
+    }
+    var num = function (a, b) { return a - b; }; xs.sort(num); ys.sort(num);
+    var pc = function (v, f) { return v[clamp(Math.floor(f * (v.length - 1)), 0, v.length - 1)]; };
+    var bx0 = pc(xs, 0.03), bx1 = pc(xs, 0.97), by0 = pc(ys, 0.03), by1 = pc(ys, 0.97), B = spec.box;
+    var k = Math.min((B[2] - B[0]) / Math.max(1, bx1 - bx0), (B[3] - B[1]) / Math.max(1, by1 - by0));
+    var rootK = Math.sqrt(k);
+    for (i = 0; i < st.n; i++) { st.llen[i] *= k; st.lbow[i] *= k; st.lw[i] *= rootK; }
+    st.ox = spec.x * k + (B[0] + B[2]) / 2 - (bx0 + bx1) / 2 * k;
+    st.oy = spec.y * k + (B[1] + B[3]) / 2 - (by0 + by1) / 2 * k;
+    stub(st, W, H); bucketLimbs(st);
+
+    /* Leaves, on the fitted limbs. */
+    var lr = prng(seed * 40503 + 977), scale = spec.leafScale, leaves = [];
+    function lb(lo, hi) { return lo + (hi - lo) * lr(); }
+    var even = !!EVEN[pl.leaf];
+    function make(limb, along, angle) {
+      var d = lb(pl.droop[0], pl.droop[1]), length = lb(pl.size[0], pl.size[1]) * scale, aspect = lb(pl.aspect[0], pl.aspect[1]), turn = lb(0.4, 1);
+      leaves.push({ limb: limb, along: along, angle: angle, droop: d, len: length, sy: (even ? length : length * aspect) * turn,
+                    phase: lr() * TAU, keep: lr(), kind: 0 });
+    }
+    var step = pl.spacing * scale;
+    for (i = 0; i < st.n; i++) {
+      var length = st.llen[i], depth = st.ld[i], along, side, n, j;
+      if (depth < Math.max(1, maxDepth - 3)) continue;
+      if (pl.arr === "alternate" || pl.arr === "opposite") {
+        side = lr() < 0.5 ? 1 : -1; along = 0.22;
+        while (along < 0.97) {
+          if (pl.arr === "opposite") { var sp = lb(0.7, 1.1); make(i, along, sp); make(i, along, -sp); }  /* a pair mirrors itself */
+          else { make(i, along, side * lb(0.55, 1.05)); side = -side; }
+          along += step / length * lb(0.85, 1.15);
+        }
+      } else if (pl.arr === "spur") {
+        along = 0.25;
+        while (along < 0.97) {
+          n = 3 + Math.floor(lr() * 3); side = lr() < 0.5 ? 1 : -1;
+          for (j = 0; j < n; j++) make(i, along, side * 0.9 + (j / Math.max(1, n - 1) - 0.5) * 1.5);
+          along += step / length * lb(0.8, 1.2);
+        }
+      }
+      if (depth === maxDepth) {
+        var tips = pl.arr === "tips";
+        n = tips ? 4 + Math.floor(lr() * 3) : pl.arr === "spur" ? 0 : 2 + Math.floor(lr() * 2);
+        for (j = 0; j < n; j++) make(i, lb(0.9, 1), (j / Math.max(1, n - 1) - 0.5) * (tips ? 1.9 : 1.2));
+        if (tips) { along = 0.62; while (along < 0.9) { side = lr() < 0.5 ? 1 : -1; make(i, along, side * lb(0.6, 1.1)); along += step / length; } }
+      }
+    }
+    /* Wisteria flowers hang from the vine itself, straight down. */
+    if (pl.hang) {
+      for (i = 0; i < st.n; i++) {
+        if (st.ld[i] < 2) continue;
+        var at = 0.3;
+        while (at < 0.98) {
+          if (lr() < pl.hang.chance) {
+            var hl = lb(pl.hang.size[0], pl.hang.size[1]) * scale;
+            leaves.push({ limb: i, along: at, angle: 0, droop: 0, len: hl, sy: hl * lb(0.9, 1.15), phase: lr() * TAU, keep: lr() * 0.9, kind: 1 });
+          }
+          at += pl.hang.gap * scale / st.llen[i] * lb(0.8, 1.3);
+        }
+      }
+    }
+    /* Thinning is nested: each leaf carries one fixed draw, and a sparser
+       canopy is a subset of a denser one. Sorted, so a frame can stop early. */
+    leaves.sort(function (a, b) { return a.keep - b.keep; });
+    var m = leaves.length;
+    st.m = m; st.fLimb = new Int16Array(m); st.fAlong = new Float32Array(m); st.fAngle = new Float32Array(m); st.fDroop = new Float32Array(m);
+    st.fLen = new Float32Array(m); st.fSy = new Float32Array(m); st.fPhase = new Float32Array(m); st.fKeep = new Float32Array(m); st.fKind = new Uint8Array(m);
+    st.cen = new Float32Array(Math.max(2, m * 2));
+    for (i = 0; i < m; i++) {
+      var f = leaves[i];
+      st.fLimb[i] = f.limb; st.fAlong[i] = f.along; st.fAngle[i] = f.angle; st.fDroop[i] = f.droop; st.fLen[i] = f.len; st.fSy[i] = f.sy; st.fPhase[i] = f.phase; st.fKeep[i] = f.keep; st.fKind[i] = f.kind;
+    }
+    spotsFor(st, seed, Math.max(1, Math.floor(m * 0.3)), scale);
+    return st;
+  }
+
+  /* Palm, fern, monstera: everything radiates from one crown. */
+  function growCrown(pl, spec, seed, W, H) {
+    var r = prng(seed), cfg = pl.crown, scale = spec.leafScale, limb, cx, cy;
+    function between(lo, hi) { return lo + (hi - lo) * r(); }
+    if (spec.floor) {
+      cx = spec.cx; cy = spec.cy;
+      limb = { parent: -1, att: 0, angle: 0, length: 120, width: spec.width, bow: 0, phase: r() * TAU, depth: 0 };
+    } else if (cfg.basket) {
+      cx = spec.box[0] + 0.56 * (spec.box[2] - spec.box[0]); cy = spec.box[1] + 0.36 * (spec.box[3] - spec.box[1]);
+      limb = { parent: -1, att: 0, angle: 0, length: cy + 90, width: 1.3, bow: 0, phase: r() * TAU, depth: 0 };
+    } else {
+      cx = spec.box[0] + 0.62 * (spec.box[2] - spec.box[0]); cy = spec.box[1] + 0.32 * (spec.box[3] - spec.box[1]);
+      limb = { parent: -1, att: 0, angle: 0, length: spec.length * 0.7, width: spec.width, bow: between(-0.22, 0.22) * spec.length * 0.7, phase: r() * TAU, depth: 0 };
+    }
+    var st = typed([limb]);
+    st.plant = pl; st.weep = 0; st.leafScale = scale; st.m = 0;
+    if (spec.floor) { st.baseAngle = -PI / 2; st.ox = cx; st.oy = cy + 120; }
+    else if (cfg.basket) { st.baseAngle = PI / 2; st.ox = cx; st.oy = -90; }
+    else { st.baseAngle = spec.baseAngle; st.ox = cx - Math.cos(spec.baseAngle) * limb.length; st.oy = cy - Math.sin(spec.baseAngle) * limb.length; }
+    stub(st, W, H); bucketLimbs(st);
+    var n = cfg.count[0] + Math.floor(r() * (cfg.count[1] - cfg.count[0] + 1)), fr = [];
+    for (var f = 0; f < n; f++) {
+      var ang = spec.floor ? spec.fan + ((f + 0.5) / n - 0.5) * 2.1 + between(-0.12, 0.12) : f / n * TAU + between(-0.15, 0.15);
+      fr.push({ ang: ang, len: between(pl.size[0], pl.size[1]) * scale * 2, sag: between(pl.droop[0], pl.droop[1]),
+                turn: between(spec.floor ? 0.72 : 0.4, 1), phase: r() * TAU, keep: r(),
+                blade: cfg.blade ? between(cfg.blade[0], cfg.blade[1]) * scale : 0 });
+    }
+    fr.sort(function (a, b) { return a.keep - b.keep; });
+    st.crown = { cfg: cfg, n: n, fr: fr };
+    st.cen = new Float32Array(n * 2); st.Q = new Float32Array(n * 4);
+    spotsFor(st, seed, n, scale);
+    return st;
+  }
+
+  /* Sun spots belong to leaves: each is hung on one leaf at a fixed offset
+     and moves with it. */
+  function spotsFor(st, seed, pool, scale) {
+    var g = prng(seed * 31 + 7), spots = [];
+    for (var i = 0; i < 150; i++) {
+      spots.push({ leaf: Math.min(pool - 1, Math.floor(g() * pool)), x: (g() * 32 - 16) * scale, y: (g() * 32 - 16) * scale, radius: 6 + g() * 8, alpha: 0.5 + g() * 0.45, t: 0.22 + g() * 0.7 });
+    }
+    st.spots = spots;
+  }
+
+  /* ======================= the scene ======================= */
+  var KNOB = {
+    wind:   { def: 2, slug: ["still", "hush", "breeze", "windy", "gusty"] },
+    leaves: { def: 2, slug: ["sparse", "airy", "leafy", "full", "thick"] },
+    shade:  { def: 2, slug: ["faint", "pale", "easy", "deep", "heavy"] },
+    soft:   { def: 2, slug: ["sharp", "crisp", "soft", "hazy", "distant"] },
+    spots:  { def: 2, slug: ["plain", "flecked", "dappled", "speckled", "spangled"] },
+    hour:   { def: -1, slug: ["dawn", "morning", "noon", "afternoon", "golden", "dusk", "moonlit"] }
+  };
+  var PICK = {
+    tint: ["ink", "spring", "summer", "autumn", "winter", "hue"],
+    surface: ["paper", "washi", "linen", "plaster", "cedar"],
+    window: ["open", "window", "round"],
+    wall: ["plain", "springwash", "summerwash", "autumnwash", "winterwash", "termwash"]
+  };
+  var SLIDERS = ["leaves", "shade", "soft", "wind", "spots", "hour"];
+  var ORDER = ["near", "far", "leaves", "shade", "soft", "wind", "spots", "hour", "tint", "surface", "window"];
+
+  function fresh() {
+    return { near: "maple", far: "camphor", wind: 2, leaves: 2, shade: 2, soft: 2, spots: 2, hour: -1,
+             tint: "ink", hueA: "b0684f", hueB: "6e89a2", surface: "paper", window: "open", wall: "plain" };
+  }
+  var scene = fresh();
+
+  function hourNow() { return scene.hour >= 0 ? scene.hour : 3; }
+
+  /* The scene is a sentence, and the sentence is its address:
+     #maple-over-camphor-breeze-afternoon. Only letters, digits and hyphens. */
+  function toSlug(pin) {
+    var s = [scene.near, "over", scene.far];
+    ["wind", "leaves", "shade", "soft", "spots"].forEach(function (k) { if (scene[k] !== KNOB[k].def) s.push(KNOB[k].slug[scene[k]]); });
+    if (scene.hour >= 0 || pin) s.push(KNOB.hour.slug[hourNow()]);
+    if (scene.tint === "hue") s.push("hue", scene.hueA, scene.hueB); else if (scene.tint !== "ink") s.push(scene.tint);
+    if (scene.surface !== "paper") s.push(scene.surface);
+    if (scene.wall !== "plain") s.push(scene.wall);
+    if (scene.window !== "open") s.push(scene.window);
+    return s.join("-");
+  }
+  function fromSlug(str) {
+    var s = fresh(), t = String(str || "").toLowerCase().replace(/[^a-z0-9-]/g, "").split("-").filter(Boolean), i = 0, k, j;
+    if (!t.length) return s;
+    if (PLANT[t[0]]) { s.near = t[0]; i = 1; }
+    if (t[i] === "over" && PLANT[t[i + 1]]) { s.far = t[i + 1]; i += 2; }
+    for (; i < t.length; i++) {
+      var w = t[i], hit = false;
+      if (w === "hue" && /^[0-9a-f]{6}$/.test(t[i + 1] || "") && /^[0-9a-f]{6}$/.test(t[i + 2] || "")) { s.tint = "hue"; s.hueA = t[i + 1]; s.hueB = t[i + 2]; i += 2; continue; }
+      for (k in KNOB) { j = KNOB[k].slug.indexOf(w); if (j >= 0) { s[k] = j; hit = true; break; } }
+      if (hit) continue;
+      for (k in PICK) { if (w !== "hue" && PICK[k].indexOf(w) >= 0) { s[k] = w; break; } }
+    }
+    return s;
+  }
+
+  /* ---- what each knob means to the light ---- */
+  var DENSITY = [0.3, 0.45, 0.6, 0.8, 1];
+  var PRES_NEAR = [0.1, 0.19, 0.3, 0.42, 0.56], PRES_FAR = [0.06, 0.11, 0.17, 0.24, 0.32];
+  var BLUR_NEAR = [0.8, 1.5, 2.4, 4.4, 8], BLUR_FAR = [2.6, 4.4, 7, 11, 18];
+  var REACH = [0.4, 0.7, 1, 1.3, 1.6];              /* how far a shadow travels as the sun moves */
+  var WIND_AMP = [0, 0.55, 1.15, 2.1, 3.2], WIND_RATE = [0.5, 0.55, 0.7, 0.95, 1.25], GUSTY = [0, 0.12, 0.2, 0.42, 0.7];
+  var SPOTS = [0, 22, 48, 90, 150];
+  /* The sun's day on a wall: where shadows are thrown (x, y in points for the
+     near tree), the colour of the light, how cool the shade turns, how strong. */
+  var HOURS = [
+    { x: -34, y: -8,  light: [0.955, 0.925, 0.94],  cool: [86, 98, 128],  mix: 0.5,  power: 0.86 },
+    { x: -20, y: 8,   light: [0.99, 0.985, 0.975],  cool: [84, 96, 120],  mix: 0.2,  power: 0.95 },
+    { x: 0,   y: 22,  light: [1, 1, 1],             cool: [80, 80, 80],   mix: 0,    power: 1.06 },
+    { x: 18,  y: 10,  light: [1, 0.99, 0.965],      cool: [90, 84, 100],  mix: 0.06, power: 1 },
+    { x: 30,  y: -4,  light: [1, 0.928, 0.835],     cool: [84, 70, 104],  mix: 0.45, power: 0.98 },
+    { x: 38,  y: -12, light: [0.9, 0.805, 0.8],     cool: [70, 64, 100],  mix: 0.55, power: 0.84 },
+    { x: -12, y: 14,  light: [1, 1, 1],             cool: [8, 11, 18],    mix: 0,    power: 1, night: true }
+  ];
+  var PAPER_DAY = [247, 243, 234], PAPER_NIGHT = [58, 67, 92], INK_DAY = [60, 55, 49], INK_NIGHT = [8, 11, 18];
+  var SEASON = { spring: [168, 188, 143], summer: [224, 190, 140], autumn: [200, 115, 78], winter: [110, 137, 162] };
+
+  /* The wall's colour: Jiyu's paper washed with a season (the washes
+     meetjiyu.app lays on its own paper, a little stronger), or with the solar
+     term the sun is in today. The term's colour is the app's TermTint ring:
+     the four season primaries peaking at æ˜¥åˆ† å¤è‡³ ç§‹åˆ† å†¬è‡³, every longitude
+     between them mixed through OKLab. */
+  var TERM_ZH = ["ç«‹æ˜¥", "é›¨æ°´", "é©šèŸ„", "æ˜¥åˆ†", "æ¸…æ˜Ž", "ç©€é›¨", "ç«‹å¤", "å°æ»¿", "èŠ’ç¨®", "å¤è‡³", "å°æš‘", "å¤§æš‘", "ç«‹ç§‹", "è™•æš‘", "ç™½éœ²", "ç§‹åˆ†", "å¯’éœ²", "éœœé™", "ç«‹å†¬", "å°é›ª", "å¤§é›ª", "å†¬è‡³", "å°å¯’", "å¤§å¯’"];
+  var TERM_EN = ["Beginning of Spring", "Rain Water", "Awakening of Insects", "Spring Equinox", "Pure Brightness", "Grain Rain", "Beginning of Summer", "Grain Buds", "Grain in Ear", "Summer Solstice", "Minor Heat", "Major Heat", "Beginning of Autumn", "End of Heat", "White Dew", "Autumn Equinox", "Cold Dew", "Frost's Descent", "Beginning of Winter", "Minor Snow", "Major Snow", "Winter Solstice", "Minor Cold", "Major Cold"];
+  function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function gam(c) { c = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, c * 255)); }
+  function toLab(c) {
+    var r = lin(c[0]), g = lin(c[1]), b = lin(c[2]);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  function fromLab(o) {
+    var l = Math.pow(o[0] + 0.3963377774 * o[1] + 0.2158037573 * o[2], 3), m = Math.pow(o[0] - 0.1055613458 * o[1] - 0.0638541728 * o[2], 3), s = Math.pow(o[0] - 0.0894841775 * o[1] - 1.291485548 * o[2], 3);
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
+  function oklabMix(a, b, t) { var A = toLab(a), B = toLab(b); return fromLab([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]); }
+  /* The sun's apparent longitude, good to about a hundredth of a degree. */
+  function sunLongitude(ms) {
+    var d = ms / 86400000 + 2440587.5 - 2451545, g = (357.528 + 0.9856003 * d) * PI / 180;
+    return ((280.46 + 0.9856474 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) % 360 + 360) % 360;
+  }
+  var TERM = (function () {
+    var i = Math.floor(((sunLongitude(Date.now()) - 315) % 360 + 360) % 360 / 15) % 24;
+    var at = (315 + i * 15) % 360, q = Math.floor(at / 90) % 4, peaks = [SEASON.spring, SEASON.summer, SEASON.autumn, SEASON.winter];
+    return { zh: TERM_ZH[i], en: TERM_EN[i], tone: oklabMix(peaks[q], peaks[(q + 1) % 4], (at - q * 90) / 90) };
+  })();
+  var WASH = { springwash: [SEASON.spring, 0.15], summerwash: [SEASON.summer, 0.2], autumnwash: [SEASON.autumn, 0.13], winterwash: [SEASON.winter, 0.14], termwash: [TERM.tone, 0.15] };
+  /* By moonlight the wash is the same colour seen in the dark. `boost` lets
+     the picker's swatch say its colour louder than the wall does. */
+  function wallBase(kind, night, boost) {
+    var w = WASH[kind], base = night ? PAPER_NIGHT : PAPER_DAY, k = boost || 1;
+    if (!w) return base;
+    return night ? mix3(base, [w[0][0] * 0.6, w[0][1] * 0.6, w[0][2] * 0.6], Math.min(1, w[1] * 2 * k)) : mix3(base, w[0], Math.min(1, w[1] * k));
+  }
+  var SURFACE = { paper: [1, 1, 1], washi: [1, 0.994, 0.982], linen: [0.975, 0.962, 0.938], plaster: [0.972, 0.976, 0.98], cedar: [0.93, 0.855, 0.745] };
+  function hex3(h) { var n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mix3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function css3(c) { return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; }
+  /* TreeShadowInk's idea: a colour pulled toward a warm neutral, so a tinted
+     shadow is still a shadow. */
+  function shadeOf(rgb, night) {
+    if (night) return mix3(INK_NIGHT, [rgb[0] * 0.3, rgb[1] * 0.3, rgb[2] * 0.3], 0.5);
+    var c = mix3(rgb, [77, 71, 63], 0.48); return [c[0] * 0.7, c[1] * 0.7, c[2] * 0.7];
+  }
+
+  /* ======================= the layers ======================= */
+  var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var BLEED = 72, vw = 0, vh = 0, U = 1, W = 390, H = 844;
+  var shadeHost = D.getElementById("shade");
+  function makeLayer(name, res, fps) {
+    var canvas = D.createElement("canvas"); shadeHost.appendChild(canvas);
+    return { name: name, canvas: canvas, ctx: canvas.getContext("2d"), res: res, fps: fps, S: 1, cw: 0, ch: 0,
+             stand: null, plantId: null, want: null, fade: reduce ? 1 : 0, time: name === "far" ? 17 : 0, last: -1e9,
+             white: D.createElement("canvas"), atlas: D.createElement("canvas"), cells: null, inkKey: "", ink: [60, 55, 49],
+             shownOpacity: -1, shownBlur: -1, dirty: true, cand: -1, candAt: null };
+  }
+  /* Neither layer is drawn at the display's density. Both are blurred, so a
+     layer only needs pixels about as fine as its own blur: the softer it is,
+     the smaller its canvas (sizeLayer). */
+  var far = makeLayer("far", 0.4, 15), near = makeLayer("near", 0.7, 30), layers = [far, near];
+  var governor = 1;
+  var paneCanvas = D.createElement("canvas"); shadeHost.appendChild(paneCanvas);
+  var paneCtx = paneCanvas.getContext("2d"), PANE_RES = 1 / 3, paneKey = "", nightNow = false;
+
+  var cur = { density: 0.6, spots: 48, amp: 1.15, rate: 0.7, gusty: 0.2, presN: 0.28, presF: 0.15, blurN: 4.2, blurF: 12,
+              sx: 18, sy: 10, win: 0, sit: 0, inkN: [60, 55, 49], inkF: [60, 55, 49], spotSize: 1 };
+  var tgt = {};
+  var winKind = "window";
+  var cache = {};
+
+  function measureView() {
+    vw = Math.max(200, window.innerWidth || root.clientWidth); vh = Math.max(200, window.innerHeight || root.clientHeight);
+    U = clamp(Math.min(vw, vh) / 520, 1, 1.7);
+    W = vw / U; H = vh / U;
+    air = null; airOn = false; airCalm = 0;
+    layers.forEach(function (L) { sizeLayer(L, L.res); });
+    paneCanvas.width = Math.ceil((vw + BLEED * 2) * PANE_RES); paneCanvas.height = Math.ceil((vh + BLEED * 2) * PANE_RES);
+    paneCanvas.style.width = paneCanvas.width + "px"; paneCanvas.style.height = paneCanvas.height + "px";
+    paneCanvas.style.left = paneCanvas.style.top = -BLEED + "px";
+    paneCanvas.style.transform = "scale(" + (1 / PANE_RES) + ")";
+    paneCanvas.style.filter = "blur(" + (5 * U * PANE_RES).toFixed(2) + "px)";
+    paneKey = "";
+  }
+
+  /* A canvas is laid out at its own pixel size and scaled up by a transform,
+     so its blur is computed on the small surface, not the screen's. */
+  function sizeLayer(L, res) {
+    L.res = res; L.S = U * res; L.cw = Math.ceil((vw + BLEED * 2) * res); L.ch = Math.ceil((vh + BLEED * 2) * res);
+    L.canvas.width = L.cw; L.canvas.height = L.ch;
+    L.canvas.style.width = L.cw + "px"; L.canvas.style.height = L.ch + "px";
+    L.canvas.style.left = L.canvas.style.top = -BLEED + "px";
+    L.canvas.style.transform = "scale(" + (1 / res) + ")";
+    L.shownBlur = -1; L.dirty = true;
+    if (L.stand) buildAtlas(L);
+  }
+  function resFor(L, sigma) {
+    var r = L === near ? clamp(1.15 / sigma, 0.34, 0.7) : clamp(1.15 / sigma, 0.2, 0.4);
+    return Math.max(0.2, Math.round(r * governor * 20) / 20);
+  }
+  /* Sharper is taken at once; coarser waits until the blur has grown to hide it. */
+  function fitRes() {
+    layers.forEach(function (L) {
+      var isNear = L === near, c = isNear ? cur.blurN : cur.blurF, t = isNear ? tgt.blurN : tgt.blurF, want = resFor(L, t);
+      if (want > L.res + 0.01 || (want < L.res - 0.01 && c >= t * 0.92)) sizeLayer(L, want);
+    });
+  }
+  function standFor(L, id) {
+    var key = id + "|" + L.name + "|" + Math.round(W / 8) + "|" + Math.round(H / 8);
+    if (!cache[key]) {
+      var keys = Object.keys(cache); if (keys.length > 14) delete cache[keys[0]];
+      cache[key] = grow(PLANT[id], L.name, W, H);
+    }
+    return cache[key];
+  }
+  function setStand(L, id) { L.stand = standFor(L, id); L.plantId = id; L.cand = -1; buildAtlas(L); L.dirty = true; }
+
+  /* ---- sprites: each silhouette drawn once, small, and stamped ---- */
+  function buildAtlas(L) {
+    var st = L.stand, pl = st.plant, S = L.S, ls = st.leafScale, defs = [];
+    function add(key, draw, psx, psy) { var b = measure(key, draw); defs.push({ b: b, draw: draw, psx: clamp(psx, 4, 150), psy: clamp(psy, 4, 150) }); }
+    if (st.crown) {
+      var cfg = st.crown.cfg, big = pl.size[1] * ls * 2;
+      if (cfg.mode === "frond") add("pinna", SHAPES.pinna, big * cfg.reach * S * 1.05, cfg.half * ls * S * 2.2);
+      else { var bp = cfg.blade[1] * ls * S * 1.05; add("monstera", SHAPES.monstera, bp, bp); }
+      if (cfg.basket) add("basket", SHAPES.basket, 21 * ls * S, 21 * ls * S); else add("dot", SHAPES.dot, 4, 4);
+    } else {
+      var su = stemOf(pl), ps = pl.size[1] * ls * S * 1.08;
+      add(pl.leaf + "|" + su.toFixed(3), leafDrawer(pl.leaf, su), ps, ps);
+      if (pl.hang) { var hp = pl.hang.size[1] * ls * S * 1.08; add("raceme", SHAPES.raceme, hp, hp); } else add("dot", SHAPES.dot, 4, 4);
+    }
+    add("spot", SHAPES.spot, 16 * S, 16 * S);
+    var x = 2, h = 0, i, d;
+    for (i = 0; i < defs.length; i++) {
+      d = defs[i]; d.w = Math.ceil((d.b[2] - d.b[0]) * d.psx) + 2; d.h = Math.ceil((d.b[3] - d.b[1]) * d.psy) + 2; d.x = x; x += d.w + 3; if (d.h > h) h = d.h;
+    }
+    var a = L.white; a.width = x + 2; a.height = h + 4;
+    var c = a.getContext("2d"); c.fillStyle = "#fff";
+    L.cells = defs.map(function (d) {
+      c.save(); c.beginPath(); c.rect(d.x, 2, d.w, d.h); c.clip();
+      c.setTransform(d.psx, 0, 0, d.psy, d.x + 1 - d.b[0] * d.psx, 3 - d.b[1] * d.psy);
+      c.fillStyle = "#fff"; d.draw(c); c.restore();
+      /* source rect, and the unit rect it lands on */
+      return { sx: d.x, sy: 2, sw: d.w, sh: d.h, ux: d.b[0] - 1 / d.psx, uy: d.b[1] - 1 / d.psy, uw: d.w / d.psx, uh: d.h / d.psy };
+    });
+    L.atlas.width = a.width; L.atlas.height = a.height; L.inkKey = "";
+  }
+  function tintAtlas(L) {
+    var key = css3(L.ink); if (key === L.inkKey) return;
+    var c = L.atlas.getContext("2d");
+    c.globalCompositeOperation = "copy"; c.drawImage(L.white, 0, 0);
+    c.globalCompositeOperation = "source-in"; c.fillStyle = key; c.fillRect(0, 0, L.atlas.width, L.atlas.height);
+    L.inkKey = key;
+  }
+
+  /* ---- the window: Jiyu's own mark, three leaves and a pebble, as panes ---- */
+  function rr(p, x, y, w, h, r) {
+    p.moveTo(x + r[0], y); p.lineTo(x + w - r[1], y); p.arcTo(x + w, y, x + w, y + r[1], r[1]);
+    p.lineTo(x + w, y + h - r[2]); p.arcTo(x + w, y + h, x + w - r[2], y + h, r[2]);
+    p.lineTo(x + r[3], y + h); p.arcTo(x, y + h, x, y + h - r[3], r[3]);
+    p.lineTo(x, y + r[0]); p.arcTo(x, y, x + r[0], y, r[0]); p.closePath();
+  }
+  var PANES = {};
+  function panePath(kind) {
+    if (PANES[kind]) return PANES[kind];
+    var p = new Path2D(); p.rect(-40, -40, 81, 81);
+    if (kind === "round") { p.moveTo(1, 0.5); p.arc(0.5, 0.5, 0.5, 0, TAU); p.closePath(); }
+    else {
+      var s = 0.475, o = 0.525, R = 0.205, r = 0.03;
+      rr(p, 0, 0, s, s, [R, r, R, R]); rr(p, o, 0, s, s, [R, R, r, R]); rr(p, 0, o, s, s, [R, R, R, r]); rr(p, o, o, s, s, [R, R, R, R]);
+    }
+    return (PANES[kind] = p);
+  }
+  /* local unit square â†’ CSS px: [scale, skew, x, y] */
+  function windowFrame() {
+    var narrow = vw / vh < 1, s = narrow ? Math.min(vw * 0.86, vh * 0.47) : Math.min(vw * 0.44, vh * 0.66);
+    var x = narrow ? (vw - s) / 2 : vw * 0.56 - s / 2, y = narrow ? vh * 0.1 : vh * 0.13;
+    var k = clamp(cur.sx / 38, -1.2, 1.2) * 0.24;
+    return [s, k, x + cur.sx * U * 0.7, y + cur.sy * U * 0.5];
+  }
+  function paneTransform(ctx, R, off) {
+    var f = windowFrame();
+    ctx.setTransform(f[0] * R, 0, f[0] * f[1] * R, f[0] * R, (f[2] - f[0] * f[1] * 0.5) * R + off, f[3] * R + off);
+  }
+  function drawPane() {
+    var f = windowFrame(), key = winKind + "|" + f.map(function (v) { return v.toFixed(1); }).join(",") + "|" + css3(cur.inkN) + nightNow;
+    if (key === paneKey) return; paneKey = key;
+    paneCtx.setTransform(1, 0, 0, 1, 0, 0); paneCtx.clearRect(0, 0, paneCanvas.width, paneCanvas.height);
+    paneTransform(paneCtx, PANE_RES, BLEED * PANE_RES);
+    /* the unlit wall keeps a little of the room's warmth */
+    paneCtx.fillStyle = css3(mix3(cur.inkN, nightNow ? [10, 14, 24] : [118, 102, 84], 0.45)); paneCtx.fill(panePath(winKind), "evenodd");
+  }
+
+  /* ---- the wind ---- */
+  /* The air is a small fluid of its own: a coarse grid of moving air that
+     carries itself along, spreads, curls back on either side of wherever it
+     was pushed, and slows over a few seconds. A drag only stirs the air;
+     nothing takes hold of a leaf. Each limb and leaf feels the air where it
+     hangs and answers through a spring, so it leans, sways past, and comes
+     home, after the stroke has gone by. */
+  var clockT = 0, WX = 0, WY = 0, VREF = 600, AOX = 0, AOY = 0, SDT = 0, windNow = false;
+  var air = null, stirs = [], airOn = false, airCalm = 0, airAcc = 0, airPeak = 0;
+  function airGrid() {
+    var M = 110, cs = Math.max(28, Math.sqrt((W + 2 * M) * (H + 2 * M) / 900));
+    var nx = Math.ceil((W + 2 * M) / cs) + 1, ny = Math.ceil((H + 2 * M) / cs) + 1, n = nx * ny;
+    air = { nx: nx, ny: ny, cs: cs, x0: -M, y0: -M, u: new Float32Array(n), v: new Float32Array(n),
+            u2: new Float32Array(n), v2: new Float32Array(n), p: new Float32Array(n), dv: new Float32Array(n) };
+    airOn = false; airCalm = 0; airPeak = 0;
+  }
+  /* the air at a point of the layer being drawn (bilinear, into WX, WY) */
+  function airAt(px, py) {
+    var A = air, nx = A.nx, gx = (px + AOX - A.x0) / A.cs, gy = (py + AOY - A.y0) / A.cs;
+    if (gx < 0) gx = 0; else if (gx > nx - 1.001) gx = nx - 1.001;
+    if (gy < 0) gy = 0; else if (gy > A.ny - 1.001) gy = A.ny - 1.001;
+    var i = gx | 0, j = gy | 0, fx = gx - i, fy = gy - j, k = j * nx + i, u = A.u, v = A.v;
+    var a = (1 - fx) * (1 - fy), b = fx * (1 - fy), c = (1 - fx) * fy, d = fx * fy;
+    WX = u[k] * a + u[k + 1] * b + u[k + nx] * c + u[k + nx + 1] * d;
+    WY = v[k] * a + v[k + 1] * b + v[k + nx] * c + v[k + nx + 1] * d;
+  }
+  /* how hard that air pushes across something pointing along a; softened, so
+     a hard wind bends things far but never round */
+  function across(px, py, a) {
+    airAt(px, py);
+    var c = (WY * Math.cos(a) - WX * Math.sin(a)) / VREF;
+    return c / (1 + 0.4 * Math.abs(c));
+  }
+  function airSpeed() { var s = Math.sqrt(WX * WX + WY * WY) / VREF; return s / (1 + 0.5 * s); }
+  /* a lean that lags its wind: stiffness k, damping c, one step of SDT */
+  function spring(x, v, i, target, k, c) { v[i] += ((target - x[i]) * k - v[i] * c) * SDT; x[i] += v[i] * SDT; return x[i]; }
+  function samp(F, nx, ny, gx, gy) {
+    if (gx < 0 || gy < 0 || gx > nx - 1 || gy > ny - 1) return 0;   /* still air beyond the edge */
+    var i = gx | 0, j = gy | 0; if (i > nx - 2) i = nx - 2; if (j > ny - 2) j = ny - 2;
+    var fx = gx - i, fy = gy - j, k = j * nx + i;
+    return (F[k] * (1 - fx) + F[k + 1] * fx) * (1 - fy) + (F[k + nx] * (1 - fx) + F[k + nx + 1] * fx) * fy;
+  }
+  function airStep(dt) {
+    var A = air, nx = A.nx, ny = A.ny, cs = A.cs, u = A.u, v = A.v, u2 = A.u2, v2 = A.v2, p = A.p, dv = A.dv, i, j, k, s, q;
+    /* 1. the finger's strokes, laid in as moving air along the whole path */
+    var R = Math.max(46, cs * 1.5), R2 = R * R, reach = Math.ceil(R * 1.8 / cs);
+    for (s = 0; s < stirs.length; s++) {
+      var st = stirs[s], ex = st[2] - st[0], ey = st[3] - st[1], steps = Math.max(1, Math.ceil(Math.sqrt(ex * ex + ey * ey) / (cs * 0.5)));
+      for (q = 1; q <= steps; q++) {
+        var cx = st[0] + ex * q / steps, cy = st[1] + ey * q / steps, gi = Math.round((cx - A.x0) / cs), gj = Math.round((cy - A.y0) / cs);
+        for (j = Math.max(0, gj - reach); j <= Math.min(ny - 1, gj + reach); j++) for (i = Math.max(0, gi - reach); i <= Math.min(nx - 1, gi + reach); i++) {
+          var dx = A.x0 + i * cs - cx, dy = A.y0 + j * cs - cy, w = 0.45 * Math.exp(-(dx * dx + dy * dy) / R2);
+          if (w < 0.01) continue;
+          k = j * nx + i; u[k] += (st[4] - u[k]) * w; v[k] += (st[5] - v[k]) * w;
+        }
+      }
+    }
+    stirs.length = 0;
+    /* 2. the air carries itself along, losing a little to the room */
+    var h = dt / cs, keep = Math.exp(-dt / 2);
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      k = j * nx + i; var bx = i - u[k] * h, by = j - v[k] * h;
+      u2[k] = samp(u, nx, ny, bx, by) * keep; v2[k] = samp(v, nx, ny, bx, by) * keep;
+    }
+    /* 3. and spreads, like anything poured */
+    var nu = Math.min(0.4, dt * 4);
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      k = j * nx + i;
+      var su = (i > 0 ? u2[k - 1] : 0) + (i < nx - 1 ? u2[k + 1] : 0) + (j > 0 ? u2[k - nx] : 0) + (j < ny - 1 ? u2[k + nx] : 0);
+      var sv = (i > 0 ? v2[k - 1] : 0) + (i < nx - 1 ? v2[k + 1] : 0) + (j > 0 ? v2[k - nx] : 0) + (j < ny - 1 ? v2[k + nx] : 0);
+      u[k] = u2[k] + nu * (su * 0.25 - u2[k]); v[k] = v2[k] + nu * (sv * 0.25 - v2[k]);
+    }
+    /* 4. air can't pile up or thin out, so a push turns into a stream with
+          the air curling back round on either side of it */
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      k = j * nx + i;
+      dv[k] = 0.5 * ((i < nx - 1 ? u[k + 1] : 0) - (i > 0 ? u[k - 1] : 0) + (j < ny - 1 ? v[k + nx] : 0) - (j > 0 ? v[k - nx] : 0));
+    }
+    for (q = 0; q < 14; q++) for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      k = j * nx + i;
+      p[k] = ((i > 0 ? p[k - 1] : 0) + (i < nx - 1 ? p[k + 1] : 0) + (j > 0 ? p[k - nx] : 0) + (j < ny - 1 ? p[k + nx] : 0) - dv[k]) * 0.25;
+    }
+    var peak = 0, m;
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      k = j * nx + i;
+      u[k] -= 0.5 * ((i < nx - 1 ? p[k + 1] : 0) - (i > 0 ? p[k - 1] : 0));
+      v[k] -= 0.5 * ((j < ny - 1 ? p[k + nx] : 0) - (j > 0 ? p[k - nx] : 0));
+      m = u[k] * u[k] + v[k] * v[k]; if (m > peak) peak = m;
+    }
+    airPeak = Math.sqrt(peak);
+  }
+  /* Run the air at about 40 steps a second while it moves; once it has all
+     but stopped, let it go still, and give the springs a moment to come home. */
+  function airTick(dt) {
+    if (airOn) {
+      airAcc += dt;
+      if (airAcc >= 0.025) {
+        airStep(Math.min(airAcc, 0.06)); airAcc = 0;
+        if (airPeak < 8 && !stirs.length && !(press && press.dragged)) {
+          airOn = false; airCalm = 2.5; air.u.fill(0); air.v.fill(0); air.p.fill(0);
+        }
+        /* a hard enough wind takes a leaf with it */
+        if (airPeak > 420 && !fall && !reduce) fallDue = Math.min(fallDue || 1e9, clockT + 0.5);
+      }
+    } else if (airCalm > 0) airCalm -= dt;
+    if (fall) {
+      /* a falling leaf rides whatever air it is in */
+      var fvx = 0, fvy = 0;
+      if (airOn && fall.px !== undefined) { AOX = AOY = 0; airAt(fall.px, fall.py); fvx = WX * 0.9; fvy = WY * 0.65; }
+      var fk = Math.min(1, dt * 1.8);
+      fall.vx += (fvx - fall.vx) * fk; fall.vy += (fvy - fall.vy) * fk;
+      fall.wx += fall.vx * dt; fall.wy += fall.vy * dt;
+    }
+  }
+  function breath(t) { return Math.sin(t * 0.31) * Math.sin(t * 0.17 + 2) + 0.5 * Math.sin(t * 0.071 + 0.6); }
+
+  /* ---- one frame of one layer ---- */
+  var fall = null, fallDue = 0;
+  function drawLayer(L) {
+    var ctx = L.ctx, st = L.stand, S = L.S, res = L.res;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, L.cw, L.ch);
+    L.dirty = false;
+    if (!st) return;
+    var isNear = L === near, depthK = isNear ? 1 : 1.7;
+    var ox = (BLEED + cur.sx * depthK * U) * res, oy = (BLEED + cur.sy * depthK * U) * res;
+    var time = L.time;
+    windNow = !!air && (airOn || airCalm > 0);
+    AOX = isNear ? 0 : cur.sx * 0.7; AOY = isNear ? 0 : cur.sy * 0.7;   /* the far layer sits further over; the air is the near layer's */
+    SDT = Math.min(0.067, L.dt || 0);
+    var amp = reduce ? 0 : cur.amp * (isNear ? 1 : 0.7) * (1 + cur.gusty * breath(time * 0.9 + (isNear ? 0 : 5)));
+    if (amp < 0) amp = 0;
+    tintAtlas(L);
+    poseLimbs(st, time, amp, windNow);
+    var C = st.curves, i, j, q, b, ids, cells = L.cells, atlas = L.atlas, cell, c2;
+
+    ctx.setTransform(S, 0, 0, S, ox, oy);
+    ctx.strokeStyle = L.inkKey; ctx.lineCap = "round";
+    for (b = 0; b < st.buckets.length; b++) {
+      ids = st.buckets[b].ids; ctx.lineWidth = st.buckets[b].w; ctx.beginPath();
+      for (i = 0; i < ids.length; i++) { q = ids[i] * 6; ctx.moveTo(C[q], C[q + 1]); ctx.quadraticCurveTo(C[q + 2], C[q + 3], C[q + 4], C[q + 5]); }
+      if (b === 0) { ctx.moveTo(st.stub[0], st.stub[1]); ctx.lineTo(C[0], C[1]); }
+      ctx.stroke();
+    }
+
+    var cen = st.cen, shown = 0, dens = cur.density, co, si, a, px, py, len, sy, grow, t, u, tx, ty;
+    if (st.crown) shown = drawCrown(L, ctx, st, time, amp, ox, oy);
+    else {
+      var fLimb = st.fLimb, fAlong = st.fAlong, fAngle = st.fAngle, fDroop = st.fDroop, fLen = st.fLen, fSy = st.fSy, fPhase = st.fPhase, fKeep = st.fKeep, fKind = st.fKind, ld = st.ld;
+      var m = st.m, pl = st.plant, off = BASE[pl.leaf] + stemOf(pl), cand = L.cand, fwa, fwv;
+      if (windNow) { fwa = st.fwa || (st.fwa = new Float32Array(m)); fwv = st.fwv || (st.fwv = new Float32Array(m)); }
+      cell = cells[0]; c2 = cells[1];
+      for (j = 0; j < m; j++) {
+        var keep = fKeep[j]; if (keep >= dens) break;
+        grow = (dens - keep) * 22; if (grow > 1) grow = 1;
+        q = fLimb[j] * 6; t = fAlong[j]; u = 1 - t;
+        px = u * u * C[q] + 2 * u * t * C[q + 2] + t * t * C[q + 4];
+        py = u * u * C[q + 1] + 2 * u * t * C[q + 3] + t * t * C[q + 5];
+        if (fKind[j] === 1) {
+          a = PI / 2 + amp * 0.07 * Math.sin(time * 1.25 + fPhase[j]) + amp * 0.03 * Math.sin(time * 2.9 + fPhase[j] * 1.7);
+          if (windNow) a += spring(fwa, fwv, j, across(px, py, a) * 0.16, 36, 3.6) + airSpeed() * 0.08 * Math.sin(clockT * 6.1 + fPhase[j] * 3);
+        } else {
+          tx = 2 * u * (C[q + 2] - C[q]) + 2 * t * (C[q + 4] - C[q + 2]);
+          ty = 2 * u * (C[q + 3] - C[q + 1]) + 2 * t * (C[q + 5] - C[q + 3]);
+          a = Math.atan2(ty, tx) + fAngle[j];
+          a += fDroop[j] * Math.cos(a);
+          if (amp > 0) a += amp * (1 + (ld[fLimb[j]] + 2) * 0.15) * 0.07 * Math.sin(time * 2.2 + fPhase[j]);
+          if (windNow) a += spring(fwa, fwv, j, across(px, py, a) * 0.2, 80, 5) + airSpeed() * 0.14 * Math.sin(clockT * 8.3 + fPhase[j] * 3);
+        }
+        co = Math.cos(a); si = Math.sin(a);
+        len = fLen[j] * (0.35 + 0.65 * grow); sy = fSy[j] * (0.35 + 0.65 * grow);
+        if (grow < 1) ctx.globalAlpha = grow;
+        ctx.setTransform(co * len * S, si * len * S, -si * sy * S, co * sy * S, px * S + ox, py * S + oy);
+        if (fKind[j] === 1) { ctx.drawImage(atlas, c2.sx, c2.sy, c2.sw, c2.sh, c2.ux, c2.uy, c2.uw, c2.uh); cen[j * 2] = px; cen[j * 2 + 1] = py + len; }
+        else {
+          ctx.drawImage(atlas, cell.sx, cell.sy, cell.sw, cell.sh, cell.ux + off, cell.uy, cell.uw, cell.uh);
+          cen[j * 2] = px + off * len * co; cen[j * 2 + 1] = py + off * len * si;
+          if (j === cand) L.candAt = [cen[j * 2], cen[j * 2 + 1], a, fLen[j], fSy[j]];
+        }
+        if (grow < 1) ctx.globalAlpha = 1;
+      }
+      shown = j;
+    }
+    L.shown = shown;
+
+    /* One leaf lets go, now and then. */
+    if (isNear && fall) {
+      var ft = clockT - fall.t0, fy = fall.y + ft * 30 + 5 * Math.sin(ft * 3.1) + fall.wy, fx = fall.x + 24 * Math.sin(ft * 1.5 + fall.ph) + ft * fall.drift + fall.wx;
+      fall.px = fx; fall.py = fy;
+      var fa = fall.a + 0.9 * Math.sin(ft * 1.5 + fall.ph) + ft * 0.35, fal = Math.min(1, ft * 2.5);
+      if (fy > H + 60 || ft > 26 || fx < -90 || fx > W + 90 || fy < -140) fall = null;
+      else {
+        co = Math.cos(fa); si = Math.sin(fa); sy = fall.sy * Math.cos(ft * 2.1 + fall.ph); cell = cells[0];
+        ctx.globalAlpha = fal;
+        ctx.setTransform(co * fall.len * S, si * fall.len * S, -si * sy * S, co * sy * S, fx * S + ox, fy * S + oy);
+        ctx.drawImage(atlas, cell.sx, cell.sy, cell.sw, cell.sh, cell.ux, cell.uy, cell.uw, cell.uh);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    /* Sun spots: light let through, cut out of the leaves they hang on. */
+    var ns = isNear ? cur.spots : 0;
+    if (ns > 0.5 && shown > 0) {
+      var sp = st.spots, cs = cells[2], whole = Math.floor(ns), rs = cur.spotSize, kx, ky;
+      var fronds = st.crown && st.crown.cfg.mode === "frond", FQ = st.Q;
+      if (st.crown && !fronds && ns > shown * 2) { ns = shown * 2; whole = Math.floor(ns); }   /* a broad leaf has room for one or two */
+      ctx.globalCompositeOperation = "destination-out";
+      for (i = 0; i < whole + 1 && i < sp.length; i++) {
+        var s = sp[i], li = s.leaf % shown, al = s.alpha * (i < whole ? 1 : ns - whole);
+        if (al <= 0.01) continue;
+        ctx.globalAlpha = al;
+        var rx = s.radius * 1.25 * rs * S, ry = s.radius * 0.95 * rs * S;
+        if (fronds) {
+          t = s.t; u = 1 - t; q = li * 4;
+          kx = u * u * st.ccx + 2 * u * t * FQ[q] + t * t * FQ[q + 2] + s.x * 0.4; ky = u * u * st.ccy + 2 * u * t * FQ[q + 1] + t * t * FQ[q + 3] + s.y * 0.4;
+        } else { kx = cen[li * 2] + s.x; ky = cen[li * 2 + 1] + s.y; }
+        ctx.setTransform(rx * 0.8776, rx * 0.4794, -ry * 0.4794, ry * 0.8776, kx * S + ox, ky * S + oy);
+        ctx.drawImage(atlas, cs.sx, cs.sy, cs.sw, cs.sh, cs.ux, cs.uy, cs.uw, cs.uh);
+      }
+      ctx.globalAlpha = 1;
+    }
+    /* Through a window, the trees only show where the light gets in. */
+    if (cur.win > 0.004) {
+      ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = cur.win; ctx.fillStyle = "#000";
+      paneTransform(ctx, res, BLEED * res);
+      ctx.fill(panePath(winKind), "evenodd");
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawCrown(L, ctx, st, time, amp, ox, oy) {
+    var cr = st.crown, cfg = cr.cfg, C = st.curves, S = L.S, cells = L.cells, atlas = L.atlas, cell = cells[0], cen = st.cen;
+    var cx = C[4], cy = C[5], n = Math.max(3, Math.round(cr.n * (0.45 + 0.55 * cur.density))), f, k;
+    if (n > cr.n) n = cr.n;
+    var lean = Math.atan2(C[5] - C[3], C[4] - C[2]) - st.baseAngle;
+    ctx.lineWidth = cfg.midrib * (st.leafScale > 1 ? 1.3 : 1); ctx.beginPath();
+    var Q = st.Q; st.ccx = cx; st.ccy = cy;
+    if (windNow && !st.cwa) { st.cwa = new Float32Array(cr.n); st.cwv = new Float32Array(cr.n); st.bwa = new Float32Array(cr.n); st.bwv = new Float32Array(cr.n); st.csp = new Float32Array(cr.n); }
+    for (f = 0; f < n; f++) {
+      var fr = cr.fr[f], len = fr.len;
+      var dir = fr.ang + lean + amp * 0.05 * Math.sin(time * 0.9 + fr.phase) + amp * 0.02 * Math.sin(time * 2.3 + fr.phase * 1.7);
+      if (windNow) { var fm = len * 0.6; dir += spring(st.cwa, st.cwv, f, across(cx + Math.cos(dir) * fm, cy + Math.sin(dir) * fm, dir) * 0.16, 20, 2.7); st.csp[f] = airSpeed(); }
+      var mx, my, ex, ey;
+      if (cfg.mode === "blade") {
+        mx = cx + Math.cos(dir) * len * 0.5 + Math.cos(dir + PI / 2) * len * 0.06; my = cy + Math.sin(dir) * len * 0.5 - len * 0.05;
+        ex = cx + Math.cos(dir) * len; ey = cy + Math.sin(dir) * len + len * 0.1 * fr.sag;
+      } else {
+        var sag = cfg.sag[0] + fr.sag * cfg.sag[1];
+        mx = cx + Math.cos(dir) * len * 0.55; my = cy + Math.sin(dir) * len * 0.55 - len * 0.08;
+        ex = cx + Math.cos(dir) * len * 0.85; ey = cy + Math.sin(dir) * len * 0.85 + len * sag;
+      }
+      ctx.moveTo(cx, cy); ctx.quadraticCurveTo(mx, my, ex, ey);
+      Q[f * 4] = mx; Q[f * 4 + 1] = my; Q[f * 4 + 2] = ex; Q[f * 4 + 3] = ey;
+    }
+    ctx.setTransform(S, 0, 0, S, ox, oy); ctx.stroke();
+    for (f = 0; f < n; f++) {
+      var r = cr.fr[f], mx2 = Q[f * 4], my2 = Q[f * 4 + 1], ex2 = Q[f * 4 + 2], ey2 = Q[f * 4 + 3], t, u, px, py, d, a, co, si;
+      if (cfg.mode === "blade") {
+        d = Math.cos(r.ang) >= 0 ? 0.62 + (r.turn - 0.86) * 1.6 : PI - 0.62 - (r.turn - 0.86) * 1.6;
+        a = d + amp * 0.045 * Math.sin(time * 1.1 + r.phase);
+        if (windNow) a += spring(st.bwa, st.bwv, f, across(ex2, ey2, a) * 0.14, 36, 3.6) + airSpeed() * 0.06 * Math.sin(clockT * 6.7 + r.phase * 3);
+        co = Math.cos(a); si = Math.sin(a);
+        var bl = r.blade, bw = r.blade * r.turn, off = BASE.monstera;
+        ctx.setTransform(co * bl * S, si * bl * S, -si * bw * S, co * bw * S, ex2 * S + ox, ey2 * S + oy);
+        ctx.drawImage(atlas, cell.sx, cell.sy, cell.sw, cell.sh, cell.ux + off, cell.uy, cell.uw, cell.uh);
+        cen[f * 2] = ex2 + co * bl * 0.5; cen[f * 2 + 1] = ey2 + si * bl * 0.5;
+        continue;
+      }
+      for (k = 0; k < cfg.pairs; k++) {
+        t = 0.1 + k / cfg.pairs * 0.88; u = 1 - t;
+        px = u * u * cx + 2 * u * t * mx2 + t * t * ex2; py = u * u * cy + 2 * u * t * my2 + t * t * ey2;
+        d = Math.atan2(2 * u * (my2 - cy) + 2 * t * (ey2 - my2), 2 * u * (mx2 - cx) + 2 * t * (ex2 - mx2));
+        var reach = r.len * cfg.reach * Math.sin(PI * (0.12 + t * 0.8)) * r.turn, fl = amp > 0 ? cfg.flutter * Math.sin(time * cfg.rate + k + r.phase) * amp : 0;
+        if (windNow) fl += st.csp[f] * 0.16 * Math.sin(clockT * 7.9 + k * 1.3 + r.phase * 2);
+        var half = cfg.half * (st.leafScale > 1 ? 1.4 : 1);
+        for (var side = 1; side >= -1; side -= 2) {
+          a = d + side * cfg.side; a += 0.35 * Math.cos(a); a += fl;
+          co = Math.cos(a); si = Math.sin(a);
+          ctx.setTransform(co * reach * S, si * reach * S, -si * half * S, co * half * S, px * S + ox, py * S + oy);
+          ctx.drawImage(atlas, cell.sx, cell.sy, cell.sw, cell.sh, cell.ux, cell.uy, cell.uw, cell.uh);
+        }
+      }
+      cen[f * 2] = 0.2025 * cx + 0.495 * mx2 + 0.3025 * ex2; cen[f * 2 + 1] = 0.2025 * cy + 0.495 * my2 + 0.3025 * ey2;
+    }
+    if (cfg.basket) {
+      var bc = cells[1], bs = 21 * st.leafScale, la = lean;
+      ctx.setTransform(Math.cos(la) * bs * S, Math.sin(la) * bs * S, -Math.sin(la) * bs * S, Math.cos(la) * bs * S, cx * S + ox, cy * S + oy);
+      ctx.drawImage(atlas, bc.sx, bc.sy, bc.sw, bc.sh, bc.ux, bc.uy, bc.uw, bc.uh);
+    }
+    return n;
+  }
+
+  /* ======================= look: knobs â†’ targets ======================= */
+  var grainEl = D.getElementById("grain"), grainMade = {}, booted = false;
+  function applyLook(instant) {
+    var h = hourNow(), hr = HOURS[h], night = !!hr.night;
+    nightNow = night;
+    root.setAttribute("data-sky", night ? "night" : "day");
+    var surf = SURFACE[scene.surface] || SURFACE.paper, paper = wallBase(scene.wall, night);
+    var wall = [paper[0] * hr.light[0] * surf[0], paper[1] * hr.light[1] * surf[1], paper[2] * hr.light[2] * surf[2]];
+    root.style.setProperty("--wall", css3(wall));
+    root.style.setProperty("--sun-x", (50 - hr.x * 0.9).toFixed(1) + "%");
+    root.style.setProperty("--sun-y", (4 + Math.max(0, 22 - hr.y) * 0.3).toFixed(1) + "%");
+
+    var inkA, inkB;
+    if (scene.tint === "hue") { inkA = shadeOf(hex3(scene.hueA), night); inkB = shadeOf(hex3(scene.hueB), night); }
+    else if (SEASON[scene.tint]) { inkA = inkB = shadeOf(SEASON[scene.tint], night); }
+    else inkA = inkB = night ? INK_NIGHT : INK_DAY;
+    if (!night && hr.mix) { var cool = [hr.cool[0] * 0.72, hr.cool[1] * 0.72, hr.cool[2] * 0.72]; inkA = mix3(inkA, cool, hr.mix); inkB = mix3(inkB, cool, hr.mix); }
+    tgt.inkN = inkA; tgt.inkF = inkB;
+
+    var reach = REACH[scene.soft];
+    tgt.sx = hr.x * reach; tgt.sy = hr.y * reach;
+    tgt.density = DENSITY[scene.leaves];
+    tgt.presN = Math.min(0.74, PRES_NEAR[scene.shade] * hr.power * (night ? 1.4 : 1));
+    tgt.presF = Math.min(0.5, PRES_FAR[scene.shade] * hr.power * (night ? 1.4 : 1));
+    var ub = Math.pow(U, 0.8);
+    tgt.blurN = BLUR_NEAR[scene.soft] * ub; tgt.blurF = BLUR_FAR[scene.soft] * ub;
+    tgt.spotSize = 0.82 + scene.soft * 0.13;
+    tgt.amp = WIND_AMP[scene.wind]; tgt.rate = WIND_RATE[scene.wind]; tgt.gusty = GUSTY[scene.wind];
+    tgt.spots = SPOTS[scene.spots];
+    tgt.win = scene.window === "open" ? 0 : 1;
+    if (scene.window !== "open" && (cur.win < 0.05 || instant)) winKind = scene.window;
+    else if (scene.window !== "open" && scene.window !== winKind) { winKind = scene.window; paneKey = ""; }
+
+    if (booted) setGrain(scene.surface, night);
+    layers.forEach(function (L) {
+      var id = L === near ? scene.near : scene.far;
+      if (L.plantId !== id) L.want = id;
+    });
+    if (instant || reduce) {
+      for (var k in tgt) cur[k] = Array.isArray(tgt[k]) ? tgt[k].slice() : tgt[k];
+      fitRes();
+      layers.forEach(function (L) { if (L.want) { setStand(L, L.want); L.want = null; } L.fade = 1; L.dirty = true; });
+    }
+    wake();
+  }
+
+  /* ---- surfaces: a small tile, drawn once, laid under the light ---- */
+  function setGrain(name, night) {
+    if (!grainMade[name]) {
+      var N = 384, c = D.createElement("canvas"); c.width = c.height = N;
+      var x = c.getContext("2d"), r = prng(name.length * 977 + name.charCodeAt(0)), i, a, b;
+      var dark = "rgba(52,44,34,", light = "rgba(255,255,255,";
+      function speck(n, lo, hi) { for (i = 0; i < n; i++) { x.fillStyle = (r() < 0.6 ? dark : light) + (lo + r() * (hi - lo)).toFixed(3) + ")"; a = 0.5 + r() * 1.3; x.fillRect(r() * N, r() * N, a, a); } }
+      function fibre(n, lmin, lmax, alpha) {
+        for (i = 0; i < n; i++) {
+          var fx = r() * N, fy = r() * N, an = r() * TAU, l = lmin + r() * (lmax - lmin), bend = (r() - 0.5) * l * 0.6;
+          x.strokeStyle = (r() < 0.5 ? dark : light) + (alpha * (0.5 + r())).toFixed(3) + ")"; x.lineWidth = 0.5 + r() * 0.9;
+          for (a = -N; a <= N; a += N) for (b = -N; b <= N; b += N) {   /* wrap, so the tile has no seam */
+            x.beginPath(); x.moveTo(fx + a, fy + b);
+            x.quadraticCurveTo(fx + a + Math.cos(an) * l / 2 - Math.sin(an) * bend, fy + b + Math.sin(an) * l / 2 + Math.cos(an) * bend, fx + a + Math.cos(an) * l, fy + b + Math.sin(an) * l);
+            x.stroke();
+          }
+        }
+      }
+      if (name === "paper") { speck(3200, 0.015, 0.06); fibre(14, 6, 16, 0.03); }
+      else if (name === "washi") { speck(1800, 0.02, 0.07); fibre(210, 24, 110, 0.085); }
+      else if (name === "linen") {
+        for (i = 0; i < N; i += 3) {
+          x.fillStyle = dark + (0.03 + r() * 0.075).toFixed(3) + ")"; x.fillRect(0, i, N, 1);
+          x.fillStyle = dark + (0.03 + r() * 0.075).toFixed(3) + ")"; x.fillRect(i, 0, 1, N);
+          if (r() < 0.16) { x.fillStyle = light + "0.16)"; x.fillRect(r() * N, i + 1, 20 + r() * 60, 1); }
+          if (r() < 0.16) { x.fillStyle = light + "0.16)"; x.fillRect(i + 1, r() * N, 1, 20 + r() * 60); }
+        }
+      } else if (name === "plaster") {
+        for (i = 0; i < 46; i++) {
+          var gx = r() * N, gy = r() * N, gr = 30 + r() * 80, g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+          g.addColorStop(0, (r() < 0.5 ? dark : light) + (0.025 + r() * 0.04).toFixed(3) + ")"); g.addColorStop(1, "rgba(128,128,128,0)");
+          x.fillStyle = g;
+          for (a = -N; a <= N; a += N) for (b = -N; b <= N; b += N) { x.setTransform(1, 0, 0, 1, a, b); x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2); }
+          x.setTransform(1, 0, 0, 1, 0, 0);
+        }
+        speck(3600, 0.02, 0.09); fibre(40, 40, 150, 0.03);
+      } else {   /* cedar boards */
+        var bw = N / 3;
+        for (i = 0; i < 3; i++) {
+          x.fillStyle = dark + (r() * 0.05).toFixed(3) + ")"; x.fillRect(i * bw, 0, bw, N);
+          x.fillStyle = dark + "0.34)"; x.fillRect(i * bw, 0, 1.5, N);
+          x.fillStyle = light + "0.2)"; x.fillRect(i * bw + 1.5, 0, 1, N);
+          for (a = 0; a < 26; a++) {
+            var lx = i * bw + 4 + r() * (bw - 8), wob = 2 + r() * 5, phs = r() * TAU;
+            x.strokeStyle = dark + (0.03 + r() * 0.08).toFixed(3) + ")"; x.lineWidth = 0.5 + r() * 1.1; x.beginPath();
+            for (b = 0; b <= N; b += 16) { var px = lx + Math.sin(b / N * TAU + phs) * wob; if (b) x.lineTo(px, b); else x.moveTo(px, b); }
+            x.stroke();
+          }
+        }
+      }
+      try { grainMade[name] = "url(" + c.toDataURL("image/png") + ")"; } catch (e) { grainMade[name] = "none"; }
+    }
+    grainEl.style.backgroundImage = grainMade[name];
+    grainEl.style.opacity = night ? 0.35 : 1;
+  }
+
+  /* ======================= the loop ======================= */
+  var running = false, lastTick = 0, visible = true, idleFor = 0;
+  function approach(k, tau, dt, eps) {
+    var v = cur[k], t = tgt[k], f = 1 - Math.exp(-dt / tau), moved = false, i, d;
+    if (Array.isArray(v)) {
+      for (i = 0; i < 3; i++) { d = t[i] - v[i]; if (Math.abs(d) > 0.4) { v[i] += d * f; moved = true; } else v[i] = t[i]; }
+      return moved;
+    }
+    d = t - v; if (Math.abs(d) <= eps) { cur[k] = t; return false; }
+    cur[k] = v + d * f; return true;
+  }
+  function step(dt) {
+    var m = false;
+    m = approach("density", 0.5, dt, 0.002) || m; m = approach("spots", 0.5, dt, 0.2) || m; m = approach("spotSize", 0.5, dt, 0.004) || m;
+    m = approach("amp", 0.9, dt, 0.004) || m; m = approach("rate", 0.9, dt, 0.004) || m; m = approach("gusty", 0.9, dt, 0.004) || m;
+    m = approach("presN", 0.45, dt, 0.002) || m; m = approach("presF", 0.45, dt, 0.002) || m;
+    m = approach("blurN", 0.45, dt, 0.03) || m; m = approach("blurF", 0.45, dt, 0.03) || m;
+    m = approach("sx", 0.8, dt, 0.05) || m; m = approach("sy", 0.8, dt, 0.05) || m;
+    m = approach("win", 0.6, dt, 0.004) || m; m = approach("sit", 0.9, dt, 0.004) || m;
+    m = approach("inkN", 0.5, dt) || m; m = approach("inkF", 0.5, dt) || m;
+    fitRes();
+    layers.forEach(function (L) {
+      /* A change of tree: the old shadow thins away, the new one gathers. */
+      if (L.want) { L.fade -= dt / 0.45; if (L.fade <= 0) { L.fade = 0; setStand(L, L.want); L.want = null; } m = true; }
+      else if (L.fade < 1) { L.fade = Math.min(1, L.fade + dt / 0.9); m = true; }
+    });
+    return m;
+  }
+  function styleLayers() {
+    layers.forEach(function (L) {
+      var isNear = L === near, o = (isNear ? cur.presN : cur.presF) * (1 + 0.3 * cur.sit) * L.fade * (2 - L.fade), bl = (isNear ? cur.blurN : cur.blurF) * L.res;
+      if (Math.abs(o - L.shownOpacity) > 0.002) { L.canvas.style.opacity = o.toFixed(3); L.shownOpacity = o; }
+      if (Math.abs(bl - L.shownBlur) > 0.03) { L.canvas.style.filter = "blur(" + bl.toFixed(2) + "px)"; L.shownBlur = bl; }
+      L.ink = isNear ? cur.inkN : cur.inkF;
+    });
+    var po = cur.win * Math.min(0.5, (nightNow ? 0.2 : 0.11) + cur.presN * 0.5);
+    if (cur.win > 0.004) drawPane();
+    if (Math.abs(po - paneShown) > 0.002) { paneCanvas.style.opacity = po.toFixed(3); paneShown = po; }
+  }
+  var paneShown = -1;
+  function paint(L, now) {
+    var dtl = Math.min(0.12, (now - L.last) / 1000); if (L.last < 0) dtl = 0;
+    L.time += dtl * cur.rate * (L === near ? 1 : 0.57);
+    L.last = now; L.dt = dtl; drawLayer(L); L.dt = 0;
+  }
+  function tick(now) {
+    if (!running) return;
+    requestAnimationFrame(tick);
+    if (D.hidden || !visible) { lastTick = now; return; }
+    var p0 = window.__kp ? performance.now() : 0;
+    var dt = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
+    clockT += dt;
+    var moving = step(dt);
+    airTick(dt);
+    leafFall();
+    var alive = moving || (!reduce && cur.amp > 0.004) || airOn || airCalm > 0 || !!fall;
+    if (alive) govern(dt);
+    styleLayers();
+    if (alive) idleFor = 0; else idleFor += dt;
+    var drew = false;
+    if ((alive || near.dirty) && now - near.last >= 1000 / near.fps - 3) { paint(near, now); drew = true; }
+    /* The two layers take turns, so no frame carries both. */
+    if ((alive || far.dirty) && (now - far.last >= 1000 / far.fps - 3) && (!drew || now - far.last > 150)) paint(far, now);
+    if (window.__kp) window.__kp.push(performance.now() - p0);
+    if (!alive && !near.dirty && !far.dirty && idleFor > 0.4) running = false;
+  }
+  /* If frames keep arriving late, the page gives ground quietly: smaller
+     canvases first, then fewer frames. It never asks for them back. */
+  var gFrames = 0, gSlow = 0, gLevel = 0, gRest = 3;
+  function govern(dt) {
+    if (gRest > 0) { gRest -= dt; return; }
+    gFrames++; if (dt > 0.045) gSlow++;     /* slower than the near tree's own 30 a second; a steady 30 Hz display is not late */
+    if (gFrames < 90) return;
+    var late = gSlow / gFrames; gFrames = gSlow = 0;
+    if (late < 0.35 || gLevel >= 3) return;
+    gLevel++; gRest = 2.5;
+    if (gLevel === 1) governor = 0.75; else if (gLevel === 2) governor = 0.55; else { near.fps = 24; far.fps = 10; }
+    fitRes();
+  }
+  function wake() {
+    if (running) return;
+    running = true; idleFor = 0; lastTick = performance.now(); near.last = far.last = -1e9;
+    requestAnimationFrame(tick);
+  }
+  function leafFall() {
+    if (reduce || fall || near.want || !near.stand || near.stand.crown || near.stand.plant.hang) return;
+    if (!fallDue) fallDue = clockT + (scene.tint === "autumn" ? 7 : 20) + Math.random() * 14;
+    if (near.cand < 0 && near.shown > 4) { near.cand = Math.floor(Math.random() * near.shown); near.candAt = null; }
+    if (clockT < fallDue || !near.candAt || (cur.amp < 0.01 && !airOn)) return;
+    var c = near.candAt;
+    fall = { t0: clockT, x: c[0], y: c[1], a: c[2], len: c[3], sy: c[4], ph: Math.random() * TAU, drift: (Math.random() - 0.3) * 9 * cur.amp, vx: 0, vy: 0, wx: 0, wy: 0 };
+    near.cand = -1; near.candAt = null; fallDue = 0;
+  }
+
+  /* ======================= words ======================= */
+  var T = {
+    en: {
+      gloss: "komorebi, sunlight through leaves", sit: "Sit a while", toNight: "Moonlight", toDay: "Daylight", lang: "English", close: "Done", about: "About HABITRACKER",
+      hint: "Touch a word to change it. Tap the wall to sit a while; drag across it to send the wind in.",
+      sitHint: "Drag for wind. Tap to bring the words back.",
+      copy: "Copy link to this scene", copied: "Link copied.", blocked: "Copying is not allowed here. The link is below.",
+      tagline: "Enough days make a season.",
+      say1: "This is the light of HABITRACKER: a real tree for each day, its shadow on a sheet of paper. ",
+      today: "Today, ", todayEnd: ".",
+      say2: "HABITRACKER keeps each day as a small record of consistency. No streak pressure, only steady progress.",
+      names: ["", "", "over ", ""], pair: function (a, b) { return a + " over " + b; }, sep: ", ", stop: ".",
+      title: { near: "The near tree", far: "The far tree", leaves: "Leaves", shade: "Shade", soft: "Distance from the wall", wind: "Wind", spots: "Sun spots", hour: "Hour", tint: "Colour of the shade", surface: "What the light falls on", window: "Window" },
+      ends: { leaves: ["sparse", "thick"], shade: ["faint", "heavy"], soft: ["against the wall", "far away"], wind: ["still", "gusty"], spots: ["none", "everywhere"], hour: ["dawn", "moonlight"] },
+      leaves: ["a few leaves", "light leaves", "in leaf", "in full leaf", "thick with leaves"],
+      shade: ["the faintest shade", "pale shade", "easy shade", "deep shade", "heavy shade"],
+      soft: ["pressed to the wall", "close to the wall", "a step from the wall", "across the yard", "far across the garden"],
+      wind: ["still air", "a breath of wind", "a slow breeze", "a steady breeze", "gusts"],
+      spots: ["no sun spots", "a few sun spots", "sun spots here and there", "plenty of sun spots", "sun spots everywhere"],
+      hour: ["dawn", "morning", "noon", "mid-afternoon", "golden hour", "dusk", "moonlight"],
+      tint: { ink: "plain ink", spring: "spring green", summer: "summer wheat", autumn: "autumn persimmon", winter: "winter blue", hue: "two colours from a photograph" },
+      surface: { paper: "on paper", washi: "on washi", linen: "on linen", plaster: "on plaster", cedar: "on cedar boards" },
+      window: { open: "under open sky", window: "through a four-paned window", round: "through a round window" },
+      tintChip: { ink: "Plain ink", spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter", hue: "From a photograph" },
+      surfaceChip: { paper: "Paper", washi: "Washi", linen: "Linen", plaster: "Plaster", cedar: "Cedar boards" },
+      windowChip: { open: "Open sky", window: "Four panes", round: "Round" },
+      wallTitle: "Colour", wallChip: { plain: "Plain", springwash: "Spring", summerwash: "Summer", autumnwash: "Autumn", winterwash: "Winter", termwash: TERM.en },
+      wallName: { springwash: "spring", summerwash: "summer", autumnwash: "autumn", winterwash: "winter", termwash: TERM.en },
+      wallNote: "Jiyu's paper, washed with a season. The last one follows the sun: the solar term we are in today.",
+      photo: "Take two colours from a photograph", photoNote: "Read here, in your browser. Nothing is uploaded.", photoBad: "That file would not open as a picture.",
+      winNote: "The four panes are Jiyu's mark: three leaves and a pebble."
+    },
+    zh: {
+      gloss: "komorebiï¼Œç©¿éŽè‘‰éš™çš„é™½å…‰", sit: "ç•™ç™½", toNight: "æœˆå…‰", toDay: "æ—¥å…‰", lang: "English", close: "å¥½äº†", about: "é—œæ–¼å­£é‡",
+      hint: "é»žä¸€å€‹è©žï¼Œæ›ä¸€ç¨®å…‰æ™¯ã€‚é»žä¸€ä¸‹ç‰†ï¼Œç•™ç™½ï¼›åœ¨ç‰†ä¸Šæ‹–éŽï¼Œé¢¨å°±å¹é€²ä¾†ã€‚",
+      sitHint: "æ‹–ä¸€ä¸‹ï¼Œæœ‰é¢¨ï¼›é»žä¸€ä¸‹ï¼Œå­—å°±å›žä¾†ã€‚",
+      copy: "è¤‡è£½é€™ç‰‡å…‰æ™¯çš„é€£çµ", copied: "é€£çµå·²è¤‡è£½ã€‚", blocked: "é€™è£¡ä¸èƒ½è‡ªå‹•è¤‡è£½ï¼Œé€£çµåœ¨ä¸‹é¢ã€‚",
+      tagline: "æŠŠæ—¥å­éŽæˆå­£ç¯€",
+      say1: "é€™æ˜¯å­£é‡ä¸»ç•«é¢ä¸Šçš„å…‰ï¼šæ¯å¤©ä¸€æ£µçœŸçš„æ¨¹ï¼Œå½±å­è½åœ¨ä¸€å¼µç´™ä¸Šã€‚",
+      today: "ä»Šå¤©ï¼Œ", todayEnd: "ã€‚",
+      say2: "å­£é‡å¾žä½ çš„ç…§ç‰‡è£¡å–å‡ºå¹¾ç¨®é¡è‰²ï¼Œç•™ä½œé€™ä¸€å¤©ã€‚ä¸è¨ˆåˆ†ï¼Œä¸ç®—é€£çºŒå¤©æ•¸ï¼›ç…§ç‰‡åªç•™åœ¨ä½ çš„æ‰‹æ©Ÿè£¡ã€‚",
+      names: ["", "åœ¨è¿‘ï¼Œ", "", "åœ¨é ã€‚"], pair: function (a, b) { return a + "åœ¨è¿‘ï¼Œ" + b + "åœ¨é "; }, sep: "ï¼Œ", stop: "ã€‚",
+      title: { near: "è¿‘è™•çš„æ¨¹", far: "é è™•çš„æ¨¹", leaves: "è‘‰å­ç–å¯†", shade: "å½±å­æ·±æ·º", soft: "é›¢ç‰†å¤šé ", wind: "é¢¨", spots: "å…‰æ–‘", hour: "æ™‚è¾°", tint: "å½±å­çš„é¡è‰²", surface: "å…‰è½åœ¨å“ªè£¡", window: "çª—" },
+      ends: { leaves: ["ç–", "å¯†"], shade: ["æ·¡", "æ²‰"], soft: ["è²¼è‘—ç‰†", "å¾ˆé "], wind: ["éœ", "é™£é¢¨"], spots: ["æ²’æœ‰", "åˆ°è™•éƒ½æ˜¯"], hour: ["æ‹‚æ›‰", "æœˆå…‰"] },
+      leaves: ["è‘‰å­ç¨€ç¨€çš„", "è‘‰å­ç–ç–çš„", "è‘‰å­ä¸ç–ä¸å¯†", "è‘‰å­èŒ‚å¯†", "è‘‰å­å¯†å¯†å¯¦å¯¦"],
+      shade: ["å½±å­æ¥µæ·¡", "å½±å­æ·¡æ·¡çš„", "å½±å­æ·±æ·ºå‰›å¥½", "å½±å­æ·±", "å½±å­å¾ˆæ²‰"],
+      soft: ["è²¼è‘—ç‰†", "é è¿‘ç‰†", "é›¢ç‰†ä¸€æ­¥", "éš”è‘—é™¢å­", "é åœ¨åœ’å­é‚£é ­"],
+      wind: ["æ²’æœ‰é¢¨", "ä¸€çµ²é¢¨", "å¾®é¢¨", "é¢¨ä¸åœ", "ä¸€é™£ä¸€é™£çš„é¢¨"],
+      spots: ["æ²’æœ‰å…‰æ–‘", "å¹¾é»žå…‰æ–‘", "å…‰æ–‘é»žé»ž", "å…‰æ–‘ä¸å°‘", "æ»¿æ˜¯å…‰æ–‘"],
+      hour: ["æ‹‚æ›‰", "ä¸Šåˆ", "æ­£åˆ", "åˆå¾Œ", "å¤•ç…§", "è–„æš®", "æœˆå…‰ä¸‹"],
+      tint: { ink: "ç´ å¢¨è‰²çš„å½±å­", spring: "æ˜¥ç¶ çš„å½±å­", summer: "å¤éº¥çš„å½±å­", autumn: "ç§‹æŸ¿çš„å½±å­", winter: "å†¬è—çš„å½±å­", hue: "ç…§ç‰‡è£¡å–ä¾†çš„å…©è‰²" },
+      surface: { paper: "è½åœ¨ç´™ä¸Š", washi: "è½åœ¨å’Œç´™ä¸Š", linen: "è½åœ¨éº»å¸ƒä¸Š", plaster: "è½åœ¨ç°æ³¥ç‰†ä¸Š", cedar: "è½åœ¨æ‰æœ¨æ¿ä¸Š" },
+      window: { open: "é ­ä¸Šæ˜¯é–‹é—Šçš„å¤©", window: "é€éŽä¸€æ‰‡ç”°å­—çª—", round: "é€éŽä¸€æ‰‡åœ“çª—" },
+      tintChip: { ink: "ç´ å¢¨", spring: "æ˜¥", summer: "å¤", autumn: "ç§‹", winter: "å†¬", hue: "å¾žç…§ç‰‡" },
+      surfaceChip: { paper: "ç´™", washi: "å’Œç´™", linen: "éº»å¸ƒ", plaster: "ç°æ³¥ç‰†", cedar: "æ‰æœ¨æ¿" },
+      windowChip: { open: "é–‹é—Šçš„å¤©", window: "ç”°å­—çª—", round: "åœ“çª—" },
+      wallTitle: "é¡è‰²", wallChip: { plain: "ç´ ", springwash: "æ˜¥", summerwash: "å¤", autumnwash: "ç§‹", winterwash: "å†¬", termwash: TERM.zh },
+      wallName: { springwash: "æ˜¥", summerwash: "å¤", autumnwash: "ç§‹", winterwash: "å†¬", termwash: TERM.zh },
+      wallNote: "å­£é‡çš„ç´™ï¼ŒæŸ“ä¸Šä¸€é»žå­£ç¯€çš„é¡è‰²ã€‚æœ€å¾Œä¸€å€‹è·Ÿè‘—å¤ªé™½èµ°ï¼Œæ˜¯ä»Šå¤©æ‰€åœ¨çš„ç¯€æ°£ã€‚",
+      photo: "å¾žä¸€å¼µç…§ç‰‡å–å…©è‰²", photoNote: "åªåœ¨é€™å€‹ç€è¦½å™¨è£¡è®€å–ï¼Œä¸æœƒä¸Šå‚³ã€‚", photoBad: "é€™å€‹æª”æ¡ˆæ‰“ä¸é–‹æˆåœ–ç‰‡ã€‚",
+      winNote: "å››æ ¼çª—æ˜¯å­£é‡çš„æ¨™èªŒï¼šä¸‰ç‰‡è‘‰å­ï¼Œä¸€é¡†åµçŸ³ã€‚"
+    }
+  };
+  var lang = "en";
+  try { if (localStorage.getItem("komorebi-lang") === "zh") lang = "zh"; } catch (e) {}
+  function tr() { return T[lang]; }
+  function $(id) { return D.getElementById(id); }
+  function el(tag, cls, text) { var e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function cap(s) { return lang === "en" ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+  var page = $("page"), phrase = {}, openKnob = null;
+  function phraseText(k) {
+    var t = tr();
+    if (k === "hour") return t.hour[hourNow()];
+    if (k === "surface" && scene.wall !== "plain") {
+      var sw = t.surface[scene.surface], wn = t.wallName[scene.wall];
+      return lang === "zh" ? sw.replace("è½åœ¨", "è½åœ¨" + wn + "è‰²çš„") : sw + " washed with " + wn;
+    }
+    if (KNOB[k]) return t[k][scene[k]];
+    return t[k][scene[k]];
+  }
+  function plantLabel(btn, pl, first) {
+    btn.textContent = "";
+    btn.appendChild(el("span", "pn", (first ? pl.en : enLow(pl)) + " "));
+    var hz = el("span", "hz", pl.zh); hz.lang = "zh-Hant"; btn.appendChild(hz);
+  }
+  function phButton(k) {
+    var b = el("button", "ph"); b.type = "button"; b.id = "p-" + k; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "tray");
+    b.addEventListener("click", function () { toggleKnob(k); });
+    phrase[k] = b; return b;
+  }
+  ORDER.forEach(phButton);
+  var LINES = [["leaves", "shade", "soft"], ["wind", "spots"], ["hour", "tint", "surface", "window"]];
+  function buildPoem() {
+    var t = tr(), names = $("names"), lines = $("lines");
+    names.textContent = ""; lines.textContent = "";
+    if (t.names[0]) names.appendChild(el("span", "glue", t.names[0]));
+    names.appendChild(phrase.near);
+    if (t.names[1]) names.appendChild(el("span", "glue", t.names[1]));
+    names.appendChild(D.createElement("br"));
+    if (t.names[2]) names.appendChild(el("span", "glue", t.names[2]));
+    names.appendChild(phrase.far);
+    if (t.names[3]) names.appendChild(el("span", "glue", t.names[3]));
+    LINES.forEach(function (ks) {
+      var line = el("span", "line");
+      ks.forEach(function (k, i) {
+        var keep = el("span", "keep"); keep.appendChild(phrase[k]);
+        keep.appendChild(D.createTextNode(i < ks.length - 1 ? t.sep.replace(/\s+$/, "") : t.stop));
+        line.appendChild(keep); if (i < ks.length - 1 && /\s$/.test(t.sep)) line.appendChild(D.createTextNode(" "));
+      });
+      lines.appendChild(line);
+    });
+    fillPoem();
+  }
+  function fillPoem() {
+    var n = PLANT[scene.near], f = PLANT[scene.far];
+    plantLabel(phrase.near, n, true); plantLabel(phrase.far, f, false);
+    $("latin").textContent = n.latin + (n.id === f.id ? "" : "  Â·  " + f.latin);
+    LINES.forEach(function (ks) { ks.forEach(function (k, i) { phrase[k].textContent = i === 0 ? cap(phraseText(k)) : phraseText(k); }); });
+  }
+
+  /* ---- the tray: one knob at a time ---- */
+  var sections = {}, sliders = {}, nows = {}, trayBody = $("trayBody");
+  function radio(name, value, cls) {
+    var i = el("input", "vh"); i.type = "radio"; i.name = name; i.value = value; i.id = name + "-" + value;
+    var l = el("label", cls); l.htmlFor = i.id;
+    return [i, l];
+  }
+  function leafIcon(pl) {
+    var N = 88, c = D.createElement("canvas"); c.width = c.height = N; var x = c.getContext("2d"); x.fillStyle = "#fff"; x.strokeStyle = "#fff"; x.lineCap = "round";
+    if (pl.crown && pl.crown.mode === "frond") {
+      var fern = !!pl.crown.basket, q = [14, 80, 30, 10, 80, 22];
+      x.lineWidth = 2.4; x.beginPath(); x.moveTo(q[0], q[1]); x.quadraticCurveTo(q[2], q[3], q[4], q[5]); x.stroke();
+      var pairs = fern ? 13 : 15;
+      for (var k = 0; k < pairs; k++) {
+        var t = 0.1 + k / pairs * 0.88, u = 1 - t, px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4], py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
+        var d = Math.atan2(2 * u * (q[3] - q[1]) + 2 * t * (q[5] - q[3]), 2 * u * (q[2] - q[0]) + 2 * t * (q[4] - q[2]));
+        var reach = (fern ? 15 : 25) * Math.sin(PI * (0.12 + t * 0.8));
+        for (var s = 1; s >= -1; s -= 2) {
+          var a = d + s * (fern ? 1.3 : 1); a += 0.35 * Math.cos(a);
+          x.save(); x.translate(px, py); x.rotate(a); x.scale(reach, fern ? 2.6 : 1.9); SHAPES.pinna(x); x.restore();
+        }
+      }
+    } else {
+      var kind = pl.leaf, su = stemOf(pl), draw = leafDrawer(kind, Math.max(su, kind === "monstera" ? 0.35 : 0)), sy = EVEN[kind] ? 1 : (pl.aspect[0] + pl.aspect[1]) / 2;
+      if (sy < 0.3) sy = 0.3;
+      var b = measure("icon|" + kind + "|" + su.toFixed(3), function (cc) { cc.scale(1, sy); draw(cc); }), pad = 7;
+      var sc = Math.min((N - pad * 2) / (b[2] - b[0]), (N - pad * 2) / (b[3] - b[1]));
+      x.translate(N / 2, N / 2); x.rotate(-PI / 2 + 0.3); x.translate(-(b[0] + b[2]) / 2 * sc, -(b[1] + b[3]) / 2 * sc); x.scale(sc, sc * sy);
+      draw(x);
+    }
+    try { return "url(" + c.toDataURL("image/png") + ")"; } catch (e) { return "none"; }
+  }
+  var icons = null;
+  function makeIcons() {
+    if (icons) return; icons = {};
+    PLANTS.forEach(function (pl) { icons[pl.id] = leafIcon(pl); });
+    var spans = trayBody.querySelectorAll("[data-leaf]");
+    for (var i = 0; i < spans.length; i++) spans[i].style.setProperty("--leaf", icons[spans[i].getAttribute("data-leaf")]);
+  }
+  function buildTray() {
+    ["near", "far"].forEach(function (slot) {
+      var sec = el("fieldset"), lg = el("legend", "vh"); sec.appendChild(lg); sec._legend = lg;
+      var spec = el("p", "spec"); spec.id = "spec-" + slot; sec.appendChild(spec); sec._spec = spec;
+      var grid = el("div", "leaves");
+      PLANTS.forEach(function (pl) {
+        var r = radio(slot, pl.id), i = r[0], l = r[1];
+        var leaf = el("span", "leaf"); leaf.setAttribute("data-leaf", pl.id);
+        var hz = el("span", "hz", pl.zh); hz.lang = "zh-Hant";
+        l.appendChild(leaf); l.appendChild(hz); l.title = pl.en + " Â· " + pl.latin;
+        i.setAttribute("aria-label", pl.en + ", " + pl.zh + ", " + pl.latin);
+        i.addEventListener("change", function () { if (i.checked) change(slot, pl.id); });
+        i.addEventListener("focus", function () { showSpec(slot, pl); });
+        l.addEventListener("pointerenter", function () { showSpec(slot, pl); });
+        l.addEventListener("pointerleave", function () { showSpec(slot, PLANT[scene[slot]]); });
+        grid.appendChild(i); grid.appendChild(l);
+      });
+      sec.appendChild(grid); sections[slot] = sec;
+    });
+    SLIDERS.forEach(function (k) {
+      var sec = el("div"), n = KNOB[k].slug.length;
+      var now = el("p", "now"); now.id = "now-" + k; nows[k] = now;
+      var wrap = el("div", "slide"), ticks = el("div", "ticks");
+      for (var i = 0; i < n; i++) ticks.appendChild(el("i"));
+      var input = el("input", "bead"); input.type = "range"; input.id = "k-" + k; input.min = 0; input.max = n - 1; input.step = 1;
+      input.addEventListener("input", function () { change(k, +input.value); });
+      wrap.appendChild(ticks); wrap.appendChild(input);
+      var ends = el("div", "ends"); ends.appendChild(el("span")); ends.appendChild(el("span")); sec._ends = ends;
+      sec.appendChild(wrap); sec.appendChild(ends); sec.appendChild(now);
+      sliders[k] = input; sections[k] = sec;
+    });
+    ["tint", "surface", "window"].forEach(function (k) {
+      var sec = el("fieldset"), lg = el("legend", "vh"); sec.appendChild(lg); sec._legend = lg;
+      var chips = el("div", "chips"); sec._chips = {};
+      PICK[k].forEach(function (v) {
+        if (v === "hue") return;
+        var r = radio(k, v), i = r[0], l = r[1];
+        if (k === "tint") l.appendChild(el("span", "pane-dot" + (v === "ink" ? "" : " s-" + v)));
+        var txt = el("span"); l.appendChild(txt); sec._chips[v] = txt;
+        i.addEventListener("change", function () { if (i.checked) change(k, v); });
+        chips.appendChild(i); chips.appendChild(l);
+      });
+      sec.appendChild(chips);
+      if (k === "tint") {
+        var row = el("div", "photo-row"), file = el("input", "vh"); file.type = "file"; file.accept = "image/*"; file.id = "photo";
+        var pick = el("label", "photo-pick"); pick.htmlFor = "photo"; sec._pick = pick;
+        var wells = el("span", "wells"); wells.appendChild(el("i")); wells.appendChild(el("i")); wells.hidden = true; sec._wells = wells;
+        file.addEventListener("change", function () { if (file.files && file.files[0]) readPhoto(file.files[0]); file.value = ""; });
+        row.appendChild(file); row.appendChild(pick); row.appendChild(wells); sec.appendChild(row);
+        var note = el("p", "small"); note.id = "photoNote"; sec._note = note; sec.appendChild(note);
+      }
+      if (k === "window") { var wn = el("p", "small"); sec._note = wn; sec.appendChild(wn); }
+      if (k === "surface") {
+        var wl = el("p", "small sub"); sec._wallLabel = wl; sec.appendChild(wl);
+        var wc = el("div", "chips"); sec._wallChips = {};
+        PICK.wall.forEach(function (v) {
+          var r = radio("wall", v), i = r[0], l = r[1];
+          var shape = { springwash: " s-spring", summerwash: " s-summer", autumnwash: " s-autumn" }[v] || "";
+          var dot = el("span", "pane-dot wall-dot" + shape), txt = el("span"); l.appendChild(dot); l.appendChild(txt);
+          sec._wallChips[v] = { dot: dot, txt: txt };
+          i.addEventListener("change", function () { if (i.checked) change("wall", v); });
+          wc.appendChild(i); wc.appendChild(l);
+        });
+        sec.appendChild(wc);
+        var wnote = el("p", "small"); sec._wallNote = wnote; sec.appendChild(wnote);
+      }
+      sections[k] = sec;
+    });
+    ORDER.forEach(function (k) { sections[k].hidden = true; sections[k].id = "sec-" + k; trayBody.appendChild(sections[k]); });
+  }
+  function showSpec(slot, pl) {
+    var s = sections[slot]._spec; s.textContent = "";
+    s.appendChild(el("b", null, pl.en)); s.appendChild(D.createTextNode(" "));
+    var hz = el("span", null, pl.zh); hz.lang = "zh-Hant"; s.appendChild(hz); s.appendChild(D.createTextNode(" "));
+    s.appendChild(el("i", null, pl.latin));
+    var note = el("span", "note", pl.note[lang === "zh" ? 1 : 0]); if (lang === "zh") note.lang = "zh-Hant"; s.appendChild(note);
+  }
+  function fillTray() {
+    var t = tr();
+    ["near", "far"].forEach(function (slot) {
+      sections[slot]._legend.textContent = t.title[slot];
+      var i = $(slot + "-" + scene[slot]); if (i) i.checked = true;
+      showSpec(slot, PLANT[scene[slot]]);
+    });
+    SLIDERS.forEach(function (k) {
+      sliders[k].value = k === "hour" ? hourNow() : scene[k];
+      sliders[k].setAttribute("aria-label", t.title[k]); sliders[k].setAttribute("aria-valuetext", phraseText(k));
+      nows[k].textContent = cap(phraseText(k));
+      var e = sections[k]._ends.children; e[0].textContent = t.ends[k][0]; e[1].textContent = t.ends[k][1];
+    });
+    ["tint", "surface", "window"].forEach(function (k) {
+      var sec = sections[k]; sec._legend.textContent = t.title[k];
+      PICK[k].forEach(function (v) { if (sec._chips[v]) sec._chips[v].textContent = t[k + "Chip"][v]; var i = $(k + "-" + v); if (i) i.checked = scene[k] === v; });
+    });
+    var ts = sections.tint; ts._pick.textContent = t.photo; if (!ts._note.dataset.bad) ts._note.textContent = t.photoNote;
+    ts._wells.hidden = scene.tint !== "hue";
+    ts._wells.children[0].style.background = "#" + scene.hueA; ts._wells.children[1].style.background = "#" + scene.hueB;
+    sections.window._note.textContent = t.winNote;
+    var ss = sections.surface; ss._wallLabel.textContent = t.wallTitle; ss._wallNote.textContent = t.wallNote;
+    PICK.wall.forEach(function (v) {
+      var c = ss._wallChips[v]; c.txt.textContent = t.wallChip[v]; c.dot.style.background = css3(wallBase(v, false, 2.6));
+      var i = $("wall-" + v); if (i) i.checked = scene.wall === v;
+    });
+    if (openKnob) $("trayTitle").textContent = t.title[openKnob];
+  }
+  var trayWrap = $("trayWrap"), closeTimer = 0;
+  function toggleKnob(k) {
+    if (openKnob === k) return closeTray();
+    if (k === "near" || k === "far") makeIcons();
+    clearTimeout(closeTimer);
+    ORDER.forEach(function (o) { sections[o].hidden = o !== k; phrase[o].setAttribute("aria-expanded", o === k ? "true" : "false"); });
+    openKnob = k; $("trayTitle").textContent = tr().title[k];
+    trayWrap.classList.add("open");
+  }
+  function closeTray() {
+    if (!openKnob) return;
+    var was = openKnob; openKnob = null;
+    ORDER.forEach(function (o) { phrase[o].setAttribute("aria-expanded", "false"); });
+    trayWrap.classList.remove("open");
+    closeTimer = setTimeout(function () { ORDER.forEach(function (o) { sections[o].hidden = true; }); }, reduce ? 0 : 520);
+    if (D.activeElement && trayWrap.contains(D.activeElement)) phrase[was].focus();
+  }
+  $("trayClose").addEventListener("click", closeTray);
+  D.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (openKnob) closeTray(); else if (sitting) stand(); } });
+
+  /* ---- changing the scene ---- */
+  var hashTimer = 0, lastSlug = "";
+  function change(k, v) {
+    if (scene[k] === v && !(k === "hour" && scene.hour < 0)) return;
+    if (scene.hour < 0) scene.hour = hourNow();     /* once you touch the scene, its hour is its own */
+    scene[k] = v;
+    refresh(); syncHash();
+  }
+  function refresh(instant) { applyLook(instant); fillPoem(); fillTray(); fillToday(); fillSky(); $("said").textContent = ""; $("linkOut").hidden = true; }
+  /* Light or dark is the hour: the same wall by day, or under the moon. The
+     button offers the other one, and the way back is the hour you left. */
+  var dayHour = 3;
+  function fillSky() {
+    var night = !!HOURS[hourNow()].night, b = $("sky");
+    b.textContent = night ? tr().toDay : tr().toNight; b.setAttribute("aria-pressed", night ? "true" : "false");
+  }
+  $("sky").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var h = hourNow();
+    if (HOURS[h].night) change("hour", dayHour); else { dayHour = h; change("hour", HOURS.length - 1); }
+  });
+  function syncHash() {
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(function () {
+      var s = toSlug(false); lastSlug = s;
+      try { if (decodeURIComponent(location.hash.slice(1)) !== s) location.replace("#" + s); } catch (e) {}
+    }, 500);
+  }
+  function readHash(instant) {
+    var h = ""; try { h = decodeURIComponent(location.hash.replace(/^#/, "")); } catch (e) {}
+    if (h === lastSlug && !instant) return;
+    lastSlug = h; scene = fromSlug(h); refresh(instant);
+  }
+  window.addEventListener("hashchange", function () { readHash(false); });
+
+  function shareURL() {
+    var slug = toSlug(true), base = SHARE_BASE;
+    if (!base) {
+      try { if (window.top === window.self) base = location.href.split("#")[0]; } catch (e) {}
+      if (!base) { try { var r = new URL(D.referrer); if (r.pathname.length > 1) base = r.origin + r.pathname; } catch (e) {} }
+      if (!base) base = location.href.split("#")[0];
+    }
+    return base + "#" + slug;
+  }
+  $("copy").addEventListener("click", function () {
+    if (scene.hour < 0) { scene.hour = hourNow(); applyLook(); }
+    var url = shareURL(), said = $("said"), out = $("linkOut"), t = tr();
+    lastSlug = toSlug(true); try { location.replace("#" + lastSlug); } catch (e) {}
+    function fallback() { said.textContent = t.blocked; out.hidden = false; out.value = url; out.focus(); out.select(); }
+    try {
+      navigator.clipboard.writeText(url).then(function () { said.textContent = t.copied; out.hidden = true; }, fallback);
+    } catch (e) { fallback(); }
+  });
+
+  /* ---- two colours from a photograph, read here and nowhere else ---- */
+  function readPhoto(file) {
+    var note = sections.tint._note;
+    function bad() { note.dataset.bad = "1"; note.textContent = tr().photoBad; }
+    if (!file || !/^image\//.test(file.type)) return bad();
+    var fr = new FileReader();
+    fr.onerror = bad;
+    fr.onload = function () {
+      var img = new Image();
+      img.onerror = bad;
+      img.onload = function () {
+        try {
+          var N = 40, c = D.createElement("canvas"); c.width = c.height = N;
+          var x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, N, N);
+          var d = x.getImageData(0, 0, N, N).data, two = twoColours(d);
+          delete note.dataset.bad;
+          scene.hueA = two[0]; scene.hueB = two[1]; scene.tint = "";  /* force the change through */
+          change("tint", "hue");
+        } catch (e) { bad(); }
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  /* Five means over the pixels; keep the fullest, and the one furthest from it. */
+  function twoColours(d) {
+    var K = 5, cs = [], i, k, it, n = d.length / 4;
+    for (k = 0; k < K; k++) { i = Math.floor((k + 0.5) / K * n) * 4; cs.push([d[i], d[i + 1], d[i + 2], 0]); }
+    for (it = 0; it < 8; it++) {
+      var sum = cs.map(function () { return [0, 0, 0, 0]; });
+      for (i = 0; i < d.length; i += 4) {
+        var best = 0, bd = 1e9;
+        for (k = 0; k < K; k++) { var dr = d[i] - cs[k][0], dg = d[i + 1] - cs[k][1], db = d[i + 2] - cs[k][2], dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = k; } }
+        sum[best][0] += d[i]; sum[best][1] += d[i + 1]; sum[best][2] += d[i + 2]; sum[best][3]++;
+      }
+      for (k = 0; k < K; k++) if (sum[k][3]) cs[k] = [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3], sum[k][3]];
+    }
+    function sat(c) { var mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]); return mx ? (mx - mn) / mx : 0; }
+    cs.sort(function (a, b) { return b[3] * (0.4 + sat(b)) - a[3] * (0.4 + sat(a)); });
+    var a = cs[0], b = cs[1], score = -1;
+    for (k = 1; k < K; k++) {
+      var c = cs[k], dist = Math.abs(c[0] - a[0]) + Math.abs(c[1] - a[1]) + Math.abs(c[2] - a[2]), sc = dist * Math.sqrt(c[3] + 1) * (0.4 + sat(c));
+      if (sc > score) { score = sc; b = c; }
+    }
+    function hx(c) { return ((1 << 24) + (Math.round(c[0]) << 16) + (Math.round(c[1]) << 8) + Math.round(c[2])).toString(16).slice(1); }
+    return [hx(a), hx(b)];
+  }
+  D.addEventListener("dragover", function (e) { e.preventDefault(); });
+  D.addEventListener("drop", function (e) { e.preventDefault(); var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readPhoto(f); });
+
+  /* ---- today's pair, as the app chooses it (KomorebiChoice, SplitMix64) ---- */
+  var todayPair = null;
+  try {
+    (function () {
+      var Bn = BigInt, MASK = (Bn(1) << Bn(64)) - Bn(1);
+      function unit(seed) {
+        var s = (BigInt.asUintN(64, seed) + Bn("0x9E3779B97F4A7C15")) & MASK, z = s;
+        z = ((z ^ (z >> Bn(30))) * Bn("0xBF58476D1CE4E5B9")) & MASK;
+        z = ((z ^ (z >> Bn(27))) * Bn("0x94D049BB133111EB")) & MASK;
+        z = z ^ (z >> Bn(31));
+        return Number(z >> Bn(11)) / Math.pow(2, 53);
+      }
+      var now = new Date(), seed = Bn((now.getMonth() + 1) * 31 + now.getDate());
+      var n = PLANTS[Math.min(12, Math.floor(unit(BigInt.asIntN(64, seed * Bn(7919) + Bn(13))) * 13))];
+      var pool = ["camphor", "banyan", "oak", "maple", "flame", "katsura", "chestnut"].filter(function (id) { return id !== n.id; });
+      var f = PLANT[pool[Math.min(pool.length - 1, Math.floor(unit(BigInt.asIntN(64, seed * Bn(104729) + Bn(3))) * pool.length))]];
+      todayPair = [n, f];
+    })();
+  } catch (e) { todayPair = null; }
+  var todayBtn = el("button", "ph"); todayBtn.type = "button"; todayBtn.id = "today";
+  todayBtn.addEventListener("click", function () {
+    if (!todayPair) return;
+    scene.near = "";   /* so both changes land as one */
+    scene.far = todayPair[1].id; change("near", todayPair[0].id);
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+  function fillToday() {
+    var t = tr(), p = $("sayToday"); p.textContent = t.say1;
+    if (!todayPair) return;
+    var a = todayPair[0], b = todayPair[1];
+    p.appendChild(D.createTextNode(t.today));
+    todayBtn.textContent = lang === "zh" ? t.pair(a.zh, b.zh) : t.pair(enLow(a) + " " + a.zh, enLow(b) + " " + b.zh);
+    p.appendChild(todayBtn); p.appendChild(D.createTextNode(t.todayEnd));
+  }
+
+  /* ---- language ---- */
+  function setLang(l) {
+    lang = l; page.lang = l === "zh" ? "zh-Hant" : "en";
+    var t = tr(), nodes = D.querySelectorAll("[data-t]");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t[nodes[i].getAttribute("data-t")];
+    $("lang").textContent = t.lang; $("lnSite").href = l === "zh" ? "https://meetjiyu.app/" : "https://meetjiyu.app/en";
+    $("linkOut").setAttribute("aria-label", t.copy); $("sig").setAttribute("aria-label", t.about);
+    buildPoem(); fillTray(); fillToday(); fillSky();
+  }
+  $("lang").addEventListener("click", function () {
+    setLang(lang === "en" ? "zh" : "en");
+    try { localStorage.setItem("komorebi-lang", lang); } catch (e) {}
+  });
+
+  /* ---- sitting: the words step back and the shade leans in, as ç•™ç™½ does ---- */
+  var sitting = false, sitTimer = 0;
+  function sit() {
+    sitting = true; closeTray(); page.classList.add("is-sitting", "just-sat"); root.classList.add("k-sitting"); tgt.sit = 1; wake();
+    clearTimeout(sitTimer); sitTimer = setTimeout(function () { page.classList.remove("just-sat"); }, 4200);
+  }
+  function stand() { sitting = false; page.classList.remove("is-sitting", "just-sat"); root.classList.remove("k-sitting"); tgt.sit = 0; wake(); }
+  tgt.sit = 0;
+  $("sit").addEventListener("click", function (e) { e.stopPropagation(); sit(); });
+  $("sig").addEventListener("click", function () { $("colophon").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" }); });
+
+  /* The wall answers two ways. A tap steps into ç•™ç™½, and the next tap brings
+     the words back (with a tray open, a tap only closes it). A drag sends the
+     wind in, the way the finger went, as hard as it went. */
+  var press = null;
+  D.addEventListener("pointerdown", function (e) {
+    if (e.button > 0 || press) return;
+    if (!sitting && e.target && e.target.closest && e.target.closest("button, a, input, label, .tray-in, .colophon, .link-out")) return;
+    if (e.pointerType === "mouse") e.preventDefault();   /* no text selection while dragging */
+    var now = performance.now();
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, lx: e.clientX, ly: e.clientY, lt: now, vx: 0, vy: 0, stirred: false, dragged: false };
+  });
+  D.addEventListener("pointermove", function (e) {
+    if (!press || e.pointerId !== press.id) return;
+    var now = performance.now(), dx = e.clientX - press.x, dy = e.clientY - press.y;
+    if (!press.dragged && dx * dx + dy * dy < 100) return;
+    press.dragged = true;
+    var dt = Math.max(8, now - press.lt), x0 = press.lx / U - cur.sx, y0 = press.ly / U - cur.sy, x1 = e.clientX / U - cur.sx, y1 = e.clientY / U - cur.sy;
+    /* the finger's speed in points a second, smoothed a little */
+    press.vx = press.vx * 0.5 + (x1 - x0) / dt * 500; press.vy = press.vy * 0.5 + (y1 - y0) / dt * 500;
+    press.lx = e.clientX; press.ly = e.clientY; press.lt = now;
+    if (reduce) return;
+    var sp = Math.sqrt(press.vx * press.vx + press.vy * press.vy); if (sp < 20) return;
+    var k = 1.15 * Math.min(1, 1600 / sp);   /* the air runs a little ahead of the hand */
+    if (!air) airGrid();
+    if (stirs.length < 48) stirs.push([x0, y0, x1, y1, press.vx * k, press.vy * k]);
+    airOn = true; press.stirred = true; wake();
+  });
+  function letGo(e, cancelled) {
+    if (!press || e.pointerId !== press.id) return;
+    var p = press; press = null;
+    if (p.stirred) return;
+    if (cancelled || p.dragged || performance.now() - p.t > 600) return;
+    if (sitting) stand(); else if (openKnob) closeTray(); else sit();
+  }
+  D.addEventListener("pointerup", function (e) { letGo(e, false); });
+  D.addEventListener("pointercancel", function (e) { letGo(e, true); });
+
+  /* a counter for the measuring scripts; absent unless they ask */
+  if (window.__kd) window.__kair = function (x, y) {
+    if (!air) return [0, 0, airOn, 0];
+    AOX = AOY = 0; airAt(x / U - cur.sx, y / U - cur.sy); return [Math.round(WX), Math.round(WY), airOn, Math.round(airPeak)];
+  };
+  if (window.__kd) window.__knan = function () {
+    var n = 0; layers.forEach(function (L) { var st = L.stand; ["wa", "fwa", "cwa", "bwa"].forEach(function (k) { if (st && st[k]) for (var i = 0; i < st[k].length; i++) if (st[k][i] !== st[k][i]) n++; }); });
+    if (air) for (var i = 0; i < air.u.length; i++) if (air.u[i] !== air.u[i] || air.v[i] !== air.v[i]) n++;
+    return n;
+  };
+  if (window.__kd) window.__kstat = function () {
+    return layers.map(function (L) { var st = L.stand; return L.name + " " + (st.crown ? st.crown.n * (st.crown.cfg.pairs || 0) * 2 + st.crown.n : st.m) + " stamps, " + st.n + " limbs, res " + L.res; }).join(" | ");
+  };
+
+  /* ---- start ---- */
+  var marks = D.querySelectorAll("img.mark");
+  for (var mi = 0; mi < marks.length; mi++) marks[mi].src = MARK;
+  /* The first frame is drawn before anything else is asked of the browser:
+     it is what a shared link shows. Words, leaf icons and paper grain follow. */
+  measureView();
+  try { lastSlug = decodeURIComponent(location.hash.replace(/^#/, "")); } catch (e) { lastSlug = ""; }
+  scene = fromSlug(lastSlug);
+  applyLook(true);
+  styleLayers();
+  drawLayer(far); drawLayer(near);
+  if (!reduce) { far.fade = near.fade = 1; }
+  buildTray();
+  setLang(lang);
+  wake();
+  setTimeout(function () { booted = true; setGrain(scene.surface, nightNow); makeIcons(); }, 80);
+
+  var resizeTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      var w0 = vw, h0 = vh; measureView();
+      /* A phone's address bar comes and goes; only a real change regrows. */
+      var regrow = Math.abs(vw - w0) > 2 || Math.abs(vh - h0) > h0 * 0.14;
+      layers.forEach(function (L) { if (regrow) setStand(L, L.plantId); else buildAtlas(L); L.dirty = true; });
+      applyLook(false); wake();
+    }, 160);
+  });
+  D.addEventListener("visibilitychange", function () { if (!D.hidden) wake(); });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { visible = es[es.length - 1].isIntersecting; if (visible) wake(); }).observe(shadeHost);
+  }
+  if (window.matchMedia) {
+    var mr = matchMedia("(prefers-reduced-motion: reduce)");
+    var onMotion = function () { reduce = mr.matches; applyLook(true); layers.forEach(function (L) { L.dirty = true; }); wake(); };
+    if (mr.addEventListener) mr.addEventListener("change", onMotion); else if (mr.addListener) mr.addListener(onMotion);
+  }
+})();
+</script>
+<!-- The typefaces come last, so the light never waits for them. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap">
+
+</body></html>

@@ -13,7 +13,7 @@ import {
 import {
   Activity, BarChart3, Bell, CalendarDays, Camera, Check, ChevronDown, Clock3,
   Dumbbell, Eye, EyeOff, Flame, LayoutDashboard, LogOut, Plus, Search, Settings, ChevronLeft, ChevronRight,
-  Sparkles, Target, Trophy, Utensils, X,
+  Sparkles, Target, Trophy, Utensils, X, Rocket, Timer, UsersRound,
 } from "lucide-react";
 import appLogo from "./assets/app-logo.png";
 
@@ -106,7 +106,9 @@ function AuthScreen({ onAuth }) {
 
   return (
     <main className="auth-page">
-      <section className="auth-brand">
+      <section
+        className="auth-brand"
+      >
         <div className="auth-brand-top">
           <div className="brand-logo"><img src={appLogo} alt="HABITRACKER logo" /></div>
           <strong>HABITRACKER</strong>
@@ -115,41 +117,6 @@ function AuthScreen({ onAuth }) {
           <span>YOUR DAILY ROUTINE</span>
           <h1>Move forward,<br /><em>one habit at a time.</em></h1>
           <p>Build consistency, track progress, and turn small actions into lasting results.</p>
-        </div>
-        <div className="runner-stage" aria-hidden="true">
-          <div className="runner-sun" />
-          <div className="runner-grid" />
-          <svg className="running-man" viewBox="0 0 520 430" role="img">
-            <defs>
-              <linearGradient id="runnerShirt" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#a78bfa" />
-                <stop offset="100%" stopColor="#6d28d9" />
-              </linearGradient>
-              <linearGradient id="runnerShoe" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#e9d5ff" />
-                <stop offset="100%" stopColor="#a78bfa" />
-              </linearGradient>
-            </defs>
-            <ellipse cx="286" cy="376" rx="188" ry="24" fill="#050816" opacity=".78" />
-            <ellipse cx="286" cy="370" rx="150" ry="10" fill="#8b5cf6" opacity=".12" />
-            <circle cx="334" cy="92" r="43" fill="#b98b74" />
-            <path d="M302 89c8-43 57-50 78-18c7 12 7 27 2 40c-12-2-25-11-33-24c-12 9-29 12-47 2z" fill="#171229" />
-            <path d="M329 129c41 10 61 45 55 87l-58 23l-43-96c11-18 25-18 46-14z" fill="url(#runnerShirt)" />
-            <path d="M337 143c-4 37-10 62-20 91" fill="none" stroke="#c4b5fd" strokeWidth="4" opacity=".35" />
-            <path d="M322 148c-38 8-70 29-98 63l-48-18c-10-4-19 4-14 13l11 23c3 7 9 12 16 14l72 22l74-65z" fill="#b98b74" />
-            <path d="M229 215l-54-18l-24 23l58 42z" fill="url(#runnerShirt)" />
-            <path d="M163 208l-41 22c-10 5-13 17-7 26l8 12l21-12l37-25z" fill="#b98b74" />
-            <path d="M379 198c37 13 61 35 81 62l-34 19c-25-22-49-37-78-43z" fill="#b98b74" />
-            <path d="M454 256l27 25c8 8 7 20-2 27l-9 7l-24-22l-24-20z" fill="#b98b74" />
-            <path d="M325 226c18 41 31 80 34 122l-69 6l-15-86z" fill="#3b2a74" />
-            <path d="M290 260l-51 57l-78 34l-28-45l91-76z" fill="#31255d" />
-            <path d="M224 324l-58 30l-31 25c-11 9-7 25 7 27l51 5l69-67z" fill="#b98b74" />
-            <path d="M359 342l-25 67l-78 8l-2-31l78-9z" fill="#b98b74" />
-            <path d="M259 386l-42 6l-32 17c-10 6-8 21 4 23l83 7l23-35z" fill="url(#runnerShoe)" />
-            <path d="M333 409l-2 18l82 1c11 0 17-12 10-20l-16-17l-67 2z" fill="url(#runnerShoe)" />
-            <path d="M309 150l68 47" stroke="#c4b5fd" strokeWidth="8" strokeLinecap="round" opacity=".22" />
-            <path d="M93 302l-35 8M114 332l-47 20M426 290l44 13" stroke="#8b5cf6" strokeWidth="5" strokeLinecap="round" opacity=".45" />
-          </svg>
         </div>
       </section>
       <section className="auth-card-wrap">
@@ -310,7 +277,7 @@ function Dashboard({ habits, logs, setLogs, openAddHabit, openSettings, search, 
   return (
     <>
       <section className="page-heading">
-        <div><p className="eyebrow">{dateLabel}</p><h1>Good morning, {user.name.split(" ")[0]} <span>👋</span></h1><p>Small steps become remarkable routines.</p></div>
+        <div><p className="eyebrow">{dateLabel}</p><h1>Good morning, {user.name.split(" ")[0]}</h1><p>Small steps become remarkable routines.</p></div>
         <button className="primary-button" onClick={openAddHabit}><Plus size={18} /> Add habit</button>
       </section>
       <section className="stats-grid">
@@ -395,7 +362,7 @@ function AddHabitModal({ onClose, onAdd, habit = null }) {
   const [category, setCategory] = useState(habit?.category || "Health");
   const [target, setTarget] = useState(habit?.target || 1);
   const [unit, setUnit] = useState(habit?.unit || "times");
-  const [color, setColor] = useState(habit?.color || "#8b5cf6");
+  const [color, setColor] = useState(habit?.color || "#263544");
   const [reminderEnabled, setReminderEnabled] = useState(habit?.reminder_enabled || false);
   const [reminderTime, setReminderTime] = useState(habit?.reminder_time || "07:30");
   const [saving, setSaving] = useState(false);
@@ -409,10 +376,10 @@ function AddHabitModal({ onClose, onAdd, habit = null }) {
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form className="modal habit-modal" onSubmit={submit}>
-        <div className="modal-heading"><div><span className="panel-kicker">{habit ? "EDIT ROUTINE" : "NEW ROUTINE"}</span><h2>{habit ? "Edit habit" : "Create a habit"}</h2></div><button type="button" className="icon-button" onClick={onClose}><X size={18} /></button></div>
+        <div className="modal-heading"><div><span className="panel-kicker">{habit ? "EDIT ROUTINE" : "ROUTINE"}</span><h2>{habit ? "Edit habit" : "Create a habit"}</h2></div><button type="button" className="icon-button" onClick={onClose}><X size={18} /></button></div>
         <label>Habit name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Evening walk" autoFocus required /></label>
         <div className="form-grid"><label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option>Health</option><option>Fitness</option><option>Mindfulness</option><option>Learning</option><option>Nutrition</option></select></label><label>Daily target<input type="number" min="1" max="100000" value={target} onChange={(e) => setTarget(e.target.value)} /></label></div>
-        <div className="form-grid"><label>Unit<input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="times" /></label><label>Accent color<div className="color-options">{["#8b5cf6","#22c55e","#38bdf8","#f97316","#ec4899"].map((item)=><button type="button" key={item} aria-label={item} className={color===item?"selected":""} style={{background:item}} onClick={()=>setColor(item)} />)}</div></label></div>
+        <div className="form-grid"><label>Unit<input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="times" /></label><label>Accent<div className="color-options">{["#263544"].map((item)=><button type="button" key={item} aria-label="Dark accent" className={color===item?"selected":""} style={{background:item}} onClick={()=>setColor(item)} />)}</div></label></div>
         <label className="toggle-row"><div><strong>Daily reminder</strong><span>Show a notification at the selected time</span></div><input type="checkbox" checked={reminderEnabled} onChange={(e)=>setReminderEnabled(e.target.checked)} /><i /></label>
         {reminderEnabled && <label>Reminder time<input type="time" value={reminderTime} onChange={(e)=>setReminderTime(e.target.value)} /></label>}
         <div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button type="submit" className="primary-button" disabled={saving}><Plus size={17} /> {habit ? "Save changes" : "Create habit"}</button></div>
@@ -734,15 +701,15 @@ function AnalyticsView({ habits, logs }) {
             {habits.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={trendData} margin={{ top: 12, right: 12, bottom: 0, left: -18 }}>
-                  <CartesianGrid stroke="#263247" strokeDasharray="4 4" vertical={false} />
-                  <XAxis dataKey="label" stroke="#718096" tick={{ fill: "#718096", fontSize: 10 }} interval={4} />
-                  <YAxis stroke="#718096" tick={{ fill: "#718096", fontSize: 10 }} domain={[0, 100]} unit="%" />
+                  <CartesianGrid stroke="#e2e5ea" strokeDasharray="4 4" vertical={false} />
+                  <XAxis dataKey="label" stroke="#687080" tick={{ fill: "#687080", fontSize: 10 }} interval={4} />
+                  <YAxis stroke="#687080" tick={{ fill: "#687080", fontSize: 10 }} domain={[0, 100]} unit="%" />
                   <Tooltip
-                    cursor={{ stroke: "#8b5cf6", strokeDasharray: "4 4" }}
-                    contentStyle={{ background: "#111827", border: "1px solid #303c52", borderRadius: 8 }}
+                    cursor={{ stroke: "#263544", strokeDasharray: "4 4" }}
+                    contentStyle={{ background: "#ffffff", border: "1px solid #e2e5ea", borderRadius: 8, color: "#20242a" }}
                     formatter={(value) => [`${value}%`, "Completion"]}
                   />
-                  <Line type="monotone" dataKey="percentage" stroke="#a78bfa" strokeWidth={3} dot={{ r: 2, fill: "#a78bfa" }} activeDot={{ r: 5 }} />
+                  <Line type="monotone" dataKey="percentage" stroke="#263544" strokeWidth={3} dot={{ r: 2, fill: "#263544" }} activeDot={{ r: 5 }} />
                 </LineChart>
               </ResponsiveContainer>
             ) : (
@@ -756,11 +723,11 @@ function AnalyticsView({ habits, logs }) {
             {categoryData.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categoryData} layout="vertical" margin={{ top: 8, right: 18, bottom: 8, left: 8 }}>
-                  <CartesianGrid stroke="#263247" strokeDasharray="4 4" horizontal={false} />
-                  <XAxis type="number" stroke="#718096" tick={{ fill: "#718096", fontSize: 10 }} allowDecimals={false} />
-                  <YAxis type="category" dataKey="category" width={82} stroke="#718096" tick={{ fill: "#a9b3c2", fontSize: 10 }} />
-                  <Tooltip contentStyle={{ background: "#111827", border: "1px solid #303c52", borderRadius: 8 }} />
-                  <Bar dataKey="completed" fill="#7c3aed" radius={[0, 6, 6, 0]} />
+                  <CartesianGrid stroke="#e2e5ea" strokeDasharray="4 4" horizontal={false} />
+                  <XAxis type="number" stroke="#687080" tick={{ fill: "#687080", fontSize: 10 }} allowDecimals={false} />
+                  <YAxis type="category" dataKey="category" width={82} stroke="#687080" tick={{ fill: "#687080", fontSize: 10 }} />
+                  <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #e2e5ea", borderRadius: 8, color: "#20242a" }} />
+                  <Bar dataKey="completed" fill="#263544" radius={[0, 6, 6, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -798,10 +765,10 @@ function AchievementView({ habits, logs }) {
   })();
 
   const items = [
-    { name: "To The Moon", detail: "Complete 50 habit check-ins", icon: "🚀", progress: Math.min(100, Math.round((completedCheckIns / 50) * 100)), value: `${completedCheckIns}/50` },
-    { name: "Routine Rock Star", detail: "Reach a 7-day streak", icon: "🔥", progress: Math.min(100, Math.round((longestStreak / 7) * 100)), value: `${longestStreak}/7 days` },
-    { name: "Time Master", detail: "Complete 13 focus cycles", icon: "⏰", progress: 0, value: "0/13" },
-    { name: "Team Player", detail: "Share 5 milestones", icon: "🤝", progress: 0, value: "0/5" },
+    { name: "To The Moon", detail: "Complete 50 habit check-ins", icon: Rocket, progress: Math.min(100, Math.round((completedCheckIns / 50) * 100)), value: `${completedCheckIns}/50` },
+    { name: "Routine Rock Star", detail: "Reach a 7-day streak", icon: Trophy, progress: Math.min(100, Math.round((longestStreak / 7) * 100)), value: `${longestStreak}/7 days` },
+    { name: "Time Master", detail: "Complete 13 focus cycles", icon: Timer, progress: 0, value: "0/13" },
+    { name: "Team Player", detail: "Share 5 milestones", icon: UsersRound, progress: 0, value: "0/5" },
   ];
   return (
     <section>
@@ -809,15 +776,18 @@ function AchievementView({ habits, logs }) {
         <div><p className="eyebrow">YOUR COLLECTION</p><h1>Achievements</h1><p>Milestones update automatically from your progress.</p></div>
       </div>
       <div className="achievement-grid">
-        {items.map((item) => (
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
           <article className={`achievement-card ${item.progress >= 100 ? "unlocked" : ""}`} key={item.name}>
-            <div className="achievement-orbit"><span>{item.icon}</span></div>
+            <div className="achievement-orbit"><Icon size={30} strokeWidth={1.75} /></div>
             <h3>{item.name}</h3>
             <p>{item.detail}</p>
             <div className="progress-track"><div style={{ width: `${item.progress}%` }} /></div>
             <small className="achievement-progress">{item.value} · {item.progress}% complete</small>
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
@@ -965,7 +935,9 @@ export default function App() {
   if (!user) return <AuthScreen onAuth={setUser} />;
 
   return (
-    <div className="app-shell">
+    <div
+      className="app-shell"
+    >
       <Sidebar active={active} setActive={setActive} user={user} onLogout={logout} onEditProfile={() => setShowProfile(true)} />
       <main className="main-area"><Topbar active={active} setActive={setActive} search={search} setSearch={setSearch} user={user} onEditProfile={() => setShowProfile(true)} /><div className="content">{content}</div></main>
       <nav className="mobile-nav" aria-label="Primary navigation">
