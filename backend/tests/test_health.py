@@ -21,3 +21,8 @@ def test_cors_allows_frontend_origin():
         },
     )
     assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+def test_security_headers_allow_same_origin_iframes():
+    response = client.get("/api/health")
+    assert response.headers["x-frame-options"] == "SAMEORIGIN"
